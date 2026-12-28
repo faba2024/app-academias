@@ -114,9 +114,10 @@ describe("ninguém aumenta o próprio poder", () => {
     assert.equal((await P.donoA.from("academias").insert({ nome: "Nova", slug: `${marca}-c` })).error?.code, "42501");
   });
   test("cadastro aberto ao público está desligado", async () => {
-    const r = await novo().auth.signUp({ email: `intruso@${marca}.example`, password: senha });
-    if (r.data.user) usuarios.push(r.data.user.id);
-    assert.ok(r.error, "desligue 'Allow new users to sign up' no Supabase");
+    // Lê a configuração: tentar cadastrar enganaria, porque o Supabase também recusa e-mails .example.
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).disable_signup, true, "desligue 'Allow new users to sign up' no Supabase");
   });
 });
 
