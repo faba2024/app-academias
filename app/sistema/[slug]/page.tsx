@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { todasAcademias } from "@/lib/dados";
+import { Divulga } from "@/app/divulga";
 import { Moldura } from "@/app/moldura";
 import { BotaoAcao, Formulario } from "@/app/pecas";
 import { Pessoa } from "@/app/a/[slug]/campos";
@@ -24,6 +25,7 @@ export default async function UmaAcademia({ params }: { params: Promise<{ slug: 
         <h2 className="outro">{seus.length ? "Cadastrar outro dono" : "Cadastrar o dono"}</h2>
         <Formulario acao={criarDono.bind(null, id, slug)} botao="Criar acesso do dono" limparAoSalvar><Pessoa /></Formulario>
       </section>
+      <section><h2 className="some-no-papel">App dos alunos</h2><p className="suave some-no-papel">É este link que a academia entrega para os alunos dela.</p><Divulga slug={slug} nome={a.nome} /></section>
       <section><h2>Logo e cores</h2><Marca id={id} inicial={marca} /></section>
     </Moldura>
   );

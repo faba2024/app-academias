@@ -48,6 +48,7 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
 - Telas da equipe (refeitas em 28/12/2026): `inicio-dono.tsx` e `inicio-professor.tsx` usam `hoje.tsx` (treinaram hoje, treinando agora, movimento). O dinheiro só aparece para o dono.
   - Números prontos no banco: `movimento`, `treinos_de_hoje` e `recebido_por_mes`. "Treinando agora" é quem marcou série nos últimos 30 minutos e não terminou.
   - Pessoas aparecem com as iniciais (`Iniciais` em `app/foto.tsx`): o app não guarda foto de ninguém.
+- App dos alunos: `/baixar/[slug]` é a página pública que o aluno abre pelo link ou QR Code. A equipe acha o link, o WhatsApp e o cartaz em `/a/[slug]/divulgar`; o dono do sistema, em `/sistema/[slug]`. Todo link que sai do app usa `lib/site.ts`, porque só o domínio principal abre sem login da Vercel.
 - Visual: foto grande com texto por cima (`Capa`) para o que abre a tela, um botão principal por tela, ícones de linha em `app/icones.tsx` sempre com nome. Nada de emoji, enfeite sem função ou foto que não seja do 4D.
 
 ## Tecnologia

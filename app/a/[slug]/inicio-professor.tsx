@@ -29,6 +29,7 @@ export async function InicioProfessor({ academia, nome }: { academia: Academia; 
         <section>
           <h2>Atalhos</h2>
           <div className="atalhos">
+            <Link href={`${base}/divulgar`}><Icone nome="celular" />App dos alunos: link e QR Code</Link>
             <Link href={`${base}/exercicios`}><Icone nome="exercicios" />Exercícios em 4D</Link>
             <Link href={`${base}/exercicios/qr`}><Icone nome="qr" />QR Codes dos aparelhos</Link>
           </div>

@@ -1,0 +1,31 @@
+"use client";
+import { useEffect, useState } from "react";
+
+type Convite = Event & { prompt: () => Promise<unknown>; userChoice: Promise<{ outcome: string }> };
+type Tipo = "iphone" | "android" | "computador";
+
+/** No Android com Chrome instala com um toque. Nos outros, mostra o caminho, porque o iPhone não deixa o site instalar sozinho. */
+export function Instalar() {
+  const [convite, setConvite] = useState<Convite | null>(null), [pronto, setPronto] = useState(false), [tipo, setTipo] = useState<Tipo | null>(null);
+  useEffect(() => {
+    const chegou = (e: Event) => { e.preventDefault(); setConvite(e as Convite); }, instalou = () => setPronto(true);
+    addEventListener("beforeinstallprompt", chegou); addEventListener("appinstalled", instalou);
+    const a = navigator.userAgent;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTipo(/iPhone|iPad|iPod/.test(a) || (/Macintosh/.test(a) && navigator.maxTouchPoints > 1) ? "iphone" : /Android/.test(a) ? "android" : "computador");
+    return () => { removeEventListener("beforeinstallprompt", chegou); removeEventListener("appinstalled", instalou); };
+  }, []);
+  if (pronto) return <p role="status" className="certo">Instalado. Abra pelo ícone na tela do celular.</p>;
+  if (convite && tipo !== "computador") return <button type="button" className="botao" onClick={async () => { await convite.prompt(); if ((await convite.userChoice).outcome === "accepted") setPronto(true); setConvite(null); }}>Instalar o app</button>;
+  if (!tipo) return null;
+  return (
+    <section>
+      <h2>{tipo === "computador" ? "Abra no celular" : "Como instalar"}</h2>
+      <ol className="passos">
+        {tipo === "iphone" && <><li>Abra esta página no Safari.</li><li>Toque em <b>Compartilhar</b>, o quadrado com a seta para cima.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></>}
+        {tipo === "android" && <><li>Abra esta página no Chrome.</li><li>Toque nos <b>três pontos</b> no canto de cima.</li><li>Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</li></>}
+        {tipo === "computador" && <><li>Aponte a câmera do celular para o QR Code da academia, ou mande este link para você.</li><li>A página ensina a instalar no seu aparelho.</li></>}
+      </ol>
+    </section>
+  );
+}

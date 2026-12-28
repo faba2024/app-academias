@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { acesso, eu, fichasDa, mensalidadesDa, pagamentosDo, preferenciasDo } from "@/lib/dados";
 import { diaMes, nomeMes, reais } from "@/lib/formato";
 import { sair, trocarSenha } from "@/app/acoes";
@@ -29,8 +30,8 @@ export default async function Conta({ params }: { params: Promise<{ slug: string
       )}
       <section>
         <h2>Instalar no celular</h2>
-        <p><strong>iPhone:</strong> no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</p>
-        <p><strong>Android:</strong> no Chrome, toque nos três pontos e em Adicionar à tela inicial.</p>
+        <p>Deixe o app da {academia.nome} com ícone na tela do celular.</p>
+        <Link className="botao simples" href={`/baixar/${academia.slug}`}>Ver como instalar</Link>
       </section>
       <section>
         <h2>Trocar a senha</h2>

@@ -1,9 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { eu, UUID } from "@/lib/dados";
 import { admin, criarLogin, renovarSenha } from "@/lib/admin";
+import { linkDoApp } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import type { Retorno } from "@/app/pecas";
 
@@ -11,7 +11,6 @@ const TENTE = "Não foi possível salvar. Confira a internet e tente de novo.";
 const falha = (onde: string, e: { code?: string; message: string }) => { console.error(`Falha em ${onde}:`, e.code, e.message); return { erro: TENTE }; };
 const texto = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
 async function sistema() { if (!(await eu()).donoSistema) notFound(); return supabase(); }
-async function endereco(slug: string) { const h = await headers(); return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/a/${slug}`; }
 
 export async function salvarAcademia(id: string | null, _: Retorno, d: FormData): Promise<Retorno> {
   const sb = await sistema(), nome = texto(d, "nome"), logo = texto(d, "logo"), cantos = Number(texto(d, "cantos"));
@@ -57,7 +56,7 @@ export async function criarDono(id: string, slug: string, _: Retorno, d: FormDat
   const { error } = await sb.from("membros").insert({ academia_id: id, usuario_id: login.id, nome, papel: "dono" });
   if (error) { await admin().auth.admin.deleteUser(login.id); return falha("criar dono", error); }
   revalidatePath("/sistema", "layout");
-  return { acesso: { nome, email, senha: login.senha, endereco: await endereco(slug) } };
+  return { acesso: { nome, email, senha: login.senha, endereco: await linkDoApp(slug) } };
 }
 export async function novaSenhaDono(membro: string, slug: string, _: Retorno): Promise<Retorno> {
   const sb = await sistema();
@@ -65,5 +64,5 @@ export async function novaSenhaDono(membro: string, slug: string, _: Retorno): P
   if (m.error) return falha("ler dono", m.error);
   if (!m.data) return { erro: TENTE };
   const r = await renovarSenha(m.data.usuario_id);
-  return r.erro !== undefined ? { erro: r.erro } : { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await endereco(slug) } };
+  return r.erro !== undefined ? { erro: r.erro } : { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await linkDoApp(slug) } };
 }

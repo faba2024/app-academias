@@ -35,4 +35,4 @@ export async function proxy(pedido: NextRequest) {
   return saida;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|logos/|fotos/|marca/|4d/|favicon.ico|icon.svg).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|logos/|fotos/|marca/|baixar/|4d/|favicon.ico|icon.svg).*)"] };

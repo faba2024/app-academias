@@ -54,11 +54,12 @@ export async function InicioDono({ academia, nome }: { academia: Academia; nome:
         <section>
           <h2>Sumiram há mais de 10 dias</h2>
           {parados.length ? <ul className="lista gente">{parados.map((s) => linha(s.aluno, s.nunca ? "Nunca marcou treino" : `Último treino há ${s.dias} dias`,
-            contato(s.aluno.id, "Chamar", `Oi, ${primeiro(s.aluno.nome)}! Aqui é da ${academia.nome}. Sentimos sua falta por aqui. Está tudo bem? Se quiser ajustar o horário ou o treino, é só falar.`)))}</ul> : <p className="suave">Todos treinaram nos últimos 10 dias.</p>}
+            contato(s.aluno.id, "Chamar", `Oi, ${primeiro(s.aluno.nome)}! Aqui é da ${academia.nome}. Sentimos sua falta por aqui. Está tudo bem? Se quiser ajustar o horário ou o treino, é só falar.`)))}</ul> : <p className="suave">Ninguém parado há mais de 10 dias.</p>}
         </section>
         <section>
           <h2>Atalhos</h2>
           <div className="atalhos">
+            <Link href={`${base}/divulgar`}><Icone nome="celular" />App dos alunos: link e QR Code</Link>
             <Link href={`${base}/avisos`}><Icone nome="aviso" />Avisos para os alunos</Link>
             <Link href={`${base}/exercicios/qr`}><Icone nome="qr" />QR Codes dos aparelhos</Link>
           </div>
