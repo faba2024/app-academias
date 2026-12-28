@@ -27,6 +27,11 @@ const TRACOS = {
   agenda: "M5 6h14v14H5zM5 10.500h14M9 3.500V7M15 3.500V7",
   balanca: "M5 4h14v16H5zM8 8.500a5.500 5.500 0 0 1 8 0M12 11.500l1.500-3.500",
   prancheta: "M8 5H5.500v15.500h13V5H16M8 3.500h8v4H8zM8.500 12h7M8.500 16h5",
+  pontos: "M5 12h.01M12 12h.01M19 12h.01",
+  compartilhar: "M12 15V3.500M8 7l4-3.700L16 7M8.500 10.500H6v10h12v-10h-2.500",
+  maisquadro: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 8v8M8 12h8",
+  copiar: "M9 8.500h11V21H9zM15 8.500V3H4v12.500h5",
+  bussola: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z",
   trofeu: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 4.500 4 5M17 6h3.500c0 3-1.500 4.500-4 5M12 14v4M8 20.500h8M9.500 18h5",
 } as const;
 export type NomeIcone = keyof typeof TRACOS;

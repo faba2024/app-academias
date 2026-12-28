@@ -473,3 +473,22 @@ main > .agua .agua-barra::after { background: var(--destaque); }
 .intervalo .valor { font-size: calc(var(--h1) * 1.8); }
 .intervalo.forte { background: var(--destaque); color: var(--no-destaque); }
 @media (min-width: 861px) { .atalhos.tres { grid-template-columns: repeat(3, 1fr); } .atalhos.tres a:first-child { grid-column: auto !important; } }
+
+/* Passo a passo de instalar no iPhone: uma folha que sobe de baixo. */
+.guia { width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--painel); color: var(--texto-painel); overflow: auto; }
+.guia::backdrop { background: rgba(0, 0, 0, .7); }
+.guia[open] { animation: sobe .25s ease-out; }
+@keyframes sobe { from { transform: translateY(60px); opacity: 0; } }
+.guia-miolo { display: grid; gap: 18px; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
+.guia .suave { color: var(--suave-painel); }
+.guia .redondo { background: var(--foto); }
+.guia-passos { display: grid; gap: 16px; }
+.guia-passos li { display: flex; gap: 14px; align-items: flex-start; font-weight: 600; font-size: 18px; line-height: 1.25; }
+.guia-passos i { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: #fff; color: #0A6CFF; border: 1px solid #C9CFD6; }
+.guia-passos small { display: block; margin-top: 3px; font-weight: 400; font-size: 15px; color: var(--suave-painel); }
+@media (min-width: 861px) { .guia { margin: auto; border-radius: 24px; } }
+@media (prefers-reduced-motion: reduce) { .guia[open] { animation: none; } }
+.guia-passos li:first-child .icone:has(path[d^="M5 12h.01"]) { stroke-width: 5; }
+.endereco { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+/* Com o botão de instalar na tela, ele é o principal: criar a conta vem depois, já dentro do app. */
+.baixar > button.botao ~ a.botao { background: none; color: inherit; border: 1px solid var(--suave); }
