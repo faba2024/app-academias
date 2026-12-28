@@ -1,0 +1,21 @@
+# Monta o app do iPhone em um Mac do GitHub, sem assinar, só para provar que ele compila.
+# O envio para a App Store precisa da conta da Apple e ainda não está aqui (veja docs/APP-STORE.md).
+name: App do iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ios/**", "loja/www/**", "capacitor.config.json", ".github/workflows/iphone.yml"]
+permissions:
+  contents: read
+jobs:
+  montar:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx cap sync ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
