@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { noPainel } from "@/lib/site";
 import { InstalavelPainel } from "../instalavel";
 
-export default function LayoutSistema({ children }: { children: ReactNode }) {
-  return <><InstalavelPainel />{children}</>;
+export default async function LayoutSistema({ children }: { children: ReactNode }) {
+  return <>{(await noPainel()) && <InstalavelPainel />}{children}</>;
 }

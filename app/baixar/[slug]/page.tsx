@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marcaDe } from "@/lib/dados";
-import { linkDoApp, site } from "@/lib/site";
+import { linkDoApp, noEndereco, site } from "@/lib/site";
 import { Instalavel } from "@/app/instalavel";
 import { PortaDoApp } from "@/app/porta-app";
 import { tema } from "@/app/tema";
@@ -18,10 +18,12 @@ export async function generateMetadata(p: Props): Promise<Metadata> {
 /** Página pública que o aluno abre pelo link ou pelo QR Code da academia. Não mostra dado de ninguém. */
 export default async function Baixar(p: Props) {
   const m = (await marca(p)) ?? notFound();
+  const link = await linkDoApp(m.slug);
+  await noEndereco(link);
   return (
     <div className="tela porta" style={tema(m)}>
       <Instalavel marca={m} />
-      <PortaDoApp icone={`/marca/${m.slug}/icone`} nome={m.nome} texto="Instale o app: seu treino, os exercícios em 4D e o professor a um toque." link={await linkDoApp(m.slug)}>
+      <PortaDoApp icone={`/marca/${m.slug}/icone`} nome={m.nome} texto="Instale o app: seu treino, os exercícios em 4D e o professor a um toque." link={link}>
         <Link className="botao" href={`/cadastro/${m.slug}`}>Criar meu cadastro</Link>
         <Link className="botao simples" href={`/a/${m.slug}`} prefetch={false}>Já tenho cadastro</Link>
       </PortaDoApp>

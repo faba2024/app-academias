@@ -3,6 +3,7 @@ import Link from "next/link";
 import { configurado } from "@/lib/ambiente";
 import { destinoSeguro } from "@/lib/destino";
 import { marcaDe } from "@/lib/dados";
+import { noAppDaEquipe, noPainel } from "@/lib/site";
 import { Instalavel, InstalavelPainel } from "../instalavel";
 import { tema } from "../tema";
 import { Formulario } from "./formulario";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<{ volta?: string | string[]; equipe?: string }> };
 const le = async ({ searchParams }: Props) => {
   const q = await searchParams, volta = destinoSeguro(q.volta), slug = volta?.split("/")[2];
-  return { volta, equipe: q.equipe === "1", marca: slug && configurado() ? await marcaDe(slug) : null };
+  return { volta, equipe: q.equipe === "1" || (await noAppDaEquipe()), marca: slug && configurado() ? await marcaDe(slug) : null };
 };
 export async function generateMetadata(p: Props): Promise<Metadata> {
   const { marca } = await le(p);
@@ -22,7 +23,7 @@ export default async function Entrar(p: Props) {
   const { volta, marca, equipe } = await le(p);
   return (
     <div className="tela porta" style={marca ? tema(marca) : undefined}>
-      {marca ? <Instalavel marca={marca} equipe={equipe} /> : <InstalavelPainel />}
+      {marca ? <Instalavel marca={marca} equipe={equipe} /> : (await noPainel()) && <InstalavelPainel />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <div className="porta-foto"><img src="/fotos/capa-entrada.webp" alt="" width={960} height={1200} /></div>
       <main className="porta-lado">
