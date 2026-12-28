@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { acesso, evolucaoDo, preferenciasDo } from "@/lib/dados";
+import { acesso, evolucaoDo, preferenciasDo, seriesDoExercicio } from "@/lib/dados";
 import { diaMes, quilos } from "@/lib/formato";
 import { APROVACOES, EXERCICIOS, PASTA_4D } from "@/lib/exercicios";
 import { Moldura } from "@/app/moldura";
 import { Foto } from "@/app/foto";
 import { ChamarProfessor } from "@/app/chamados";
+import { maxima, unidade } from "@/lib/unidade";
+import { Linha } from "../../linha";
 import { Favorito } from "../favorito";
 import { Instrutor } from "./instrutor";
 
@@ -24,7 +26,8 @@ export default async function PaginaExercicio({ params }: Props) {
   if (!exercicio) notFound();
   const base = `/a/${academia.slug}/exercicios`, aprovacao = APROVACOES[id];
   const [series, reps, descanso] = exercicio.dose;
-  const [pref, pontos] = aluno ? await Promise.all([preferenciasDo(membro), evolucaoDo(membro)]) : [null, []];
+  const [pref, pontos, series_] = aluno ? await Promise.all([preferenciasDo(membro), evolucaoDo(membro), seriesDoExercicio(membro, id)]) : [null, [], []];
+  const dias = [...new Set(series_.map((s) => s.dia))].slice(0, 5), estimada = Math.max(0, ...series_.map((s) => maxima(s.carga ?? 0, s.reps ?? 0) ?? 0)), un = unidade(String(exercicio.dose[1]));
   const minhas = pontos.filter((p) => p.exercicio === id && Number(p.carga) > 0), ultima = minhas.at(-1), maior = Math.max(0, ...minhas.map((p) => Number(p.carga)));
   const outros = EXERCICIOS.filter((e) => e.grupo === exercicio.grupo && e.id !== id);
   return (
@@ -51,6 +54,10 @@ export default async function PaginaExercicio({ params }: Props) {
           : "Este exercício ainda não foi revisado por um profissional de educação física."}
         {" "}Se sentir dor, pare e fale com o professor.
       </p>
+      {dias.length > 0 && <section><h2>Seu histórico</h2>
+        {minhas.length > 1 && <Linha nome={exercicio.nome} pontos={minhas.map((p) => ({ dia: p.dia, carga: Number(p.carga) }))} />}
+        {estimada > 0 && un === "reps" && <p>Carga máxima estimada: <b>{quilos(estimada)}</b>. <span className="suave">É uma conta feita pelas suas séries, não um peso para tentar sozinho.</span></p>}
+        <ul className="lista">{dias.map((d) => <li key={d}><b>{diaMes(d)}</b><span className="direita">{series_.filter((s) => s.dia === d).map((s) => `${s.reps ?? "?"}${un === "reps" ? "" : ` ${un}`}${s.carga ? ` × ${quilos(s.carga)}` : ""}`).join(", ")}</span></li>)}</ul></section>}
       {aluno && <ChamarProfessor slug={slug} exercicio={id} />}
       <section>
         <h2>Mais em {exercicio.grupo.toLowerCase()}</h2>

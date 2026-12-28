@@ -15,7 +15,7 @@ const novo = () => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, opcoes);
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 const marca = `teste-${randomBytes(4).toString("hex")}`, senha = randomBytes(18).toString("base64url");
 
-const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos", "cadastros", "medidas", "convites"];
+const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos", "cadastros", "medidas", "convites", "objetivos", "agua", "atividades", "avaliacoes"];
 const usuarios = [], P = {}, M = {}, T = {};
 let A, B;
 const ids = (linhas) => linhas.map((l) => l.id).sort();
@@ -55,6 +55,10 @@ before(async () => {
     ok(await admin.from("cadastros").insert({ aluno_id: aluno, academia_id, nascimento: "1990-05-10", liberado_em: new Date().toISOString() }));
     ok(await P[`aluno${k}`].from("medidas").insert({ aluno_id: aluno, academia_id, peso: 72.5, altura: 175 }));
     ok(await P[`aluno${k}`].from("preferencias").insert({ aluno_id: aluno, academia_id }));
+    ok(await P[`aluno${k}`].from("objetivos").insert({ aluno_id: aluno, academia_id, objetivo: "massa", nivel: "treino" }));
+    assert.equal(ok(await P[`aluno${k}`].rpc("beber", { p_academia: academia_id, p_ml: 300 })), 300);
+    ok(await P[`aluno${k}`].from("atividades").insert({ aluno_id: aluno, academia_id, tipo: "corrida", minutos: 30, km: 5 }));
+    ok(await P[`aluno${k}`].from("avaliacoes").insert({ aluno_id: aluno, academia_id, treino_id: treino, esforco: 2 }));
     ok(await P[`dono${k}`].from("avisos").insert({ academia_id, titulo: `Aviso ${k}` }));
     ok(await P[`aluno${k}`].from("chamados").insert({ academia_id, aluno_id: aluno, exercicio: "leg-press" }));
     ok(await P[`dono${k}`].from("fichas").insert({ academia_id, aluno_id: aluno, telefone: "77900000000", valor_centavos: 9000, dia_vencimento: 1, inicio: "2026-01-01" }));
@@ -67,7 +71,7 @@ after(async () => {
   const falhas = [];
   const tenta = async (p) => { const { error } = await p; if (error) falhas.push(error.message); };
   const academias = [A, B].filter(Boolean).map((a) => a.id);
-  if (academias.length) for (const t of ["medidas", "cadastros", "preferencias", "avisos", "series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
+  if (academias.length) for (const t of ["avaliacoes", "atividades", "agua", "objetivos", "medidas", "cadastros", "preferencias", "avisos", "series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("membros").delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("academias").delete().in("id", academias));
   for (const id of usuarios) await tenta(admin.auth.admin.deleteUser(id));
@@ -155,7 +159,16 @@ describe("treinos, mensalidades e chamados também são separados", () => {
       recusado(await p.from("medidas").update({ peso: 80 }).eq("aluno_id", b.aluno).select());
       recusado(await p.from("cadastros").insert({ academia_id: B.id, aluno_id: b.aluno, nascimento: "2000-01-01" }).select());
       recusado(await p.from("cadastros").update({ nascimento: "2000-01-01" }).eq("aluno_id", b.aluno).select());
-      for (const t of ["medidas", "cadastros", "avisos", "treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
+      for (const t of ["objetivos", "agua", "atividades", "avaliacoes"]) {
+        const linha = { objetivos: { objetivo: "saude", nivel: "treino" }, agua: { ml: 1 }, atividades: { tipo: "corrida", minutos: 1 }, avaliacoes: { treino_id: b.treino, esforco: 1 } }[t];
+        for (const academia_id of [A.id, B.id]) recusado(await p.from(t).insert({ academia_id, aluno_id: b.aluno, ...linha }).select());
+      }
+      recusado(await p.from("objetivos").update({ nivel: "avancado" }).eq("aluno_id", b.aluno).select());
+      recusado(await p.from("agua").update({ ml: 9 }).eq("aluno_id", b.aluno).select());
+      recusado(await p.from("avaliacoes").update({ esforco: 3 }).eq("aluno_id", b.aluno).select());
+      recusado(await p.rpc("beber", { p_academia: B.id, p_ml: 100 }));
+      assert.deepEqual(ok(await p.rpc("ranking", { p_academia: B.id })), []);
+      for (const t of ["atividades", "medidas", "cadastros", "avisos", "treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
       assert.equal(await retrato("B"), antes);
     });
   }
@@ -176,6 +189,44 @@ describe("cada papel mexe só no que é dele", () => {
     recusado(await P.alunoA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-03-01", valor_centavos: 1 }).select());
     recusado(await P.alunoA.from("fichas").update({ valor_centavos: 1 }).eq("aluno_id", T.A.aluno).select());
     recusado(await P.alunoA.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("aluno_id", T.A.aluno).select());
+  });
+  test("aluno cria e muda só o próprio treino", async () => {
+    const meu = ok(await P.alunoA2.rpc("salvar_treino", { p_academia: A.id, p_aluno: M.alunoA2.id, p_treino: null, p_nome: "Meu", p_itens: [ITEM] }));
+    try {
+      const t = ok(await P.alunoA2.from("treinos").select("do_aluno,itens:treino_itens(id)").eq("id", meu).single());
+      assert.equal(t.do_aluno, true);
+      ok(await P.alunoA2.rpc("salvar_treino", { p_academia: A.id, p_aluno: M.alunoA2.id, p_treino: meu, p_nome: "Meu 2", p_itens: [{ ...ITEM, id: t.itens[0].id, series: 5 }] }));
+      recusado(await P.alunoA2.rpc("salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "Para outro", p_itens: [ITEM] }));
+      recusado(await P.alunoA2.from("treinos").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, nome: "Falso", montado_por: "Professor" }).select());
+      recusado(await P.alunoA.from("treino_itens").insert({ academia_id: A.id, treino_id: meu, ordem: 9, ...ITEM }).select());
+      recusado(await P.alunoA.from("treinos").update({ ativo: false }).eq("id", meu).select());
+      recusado(await P.alunoA.from("treinos").update({ ativo: false }).eq("id", T.A.treino).select());
+      assert.equal(ok(await P.alunoA.from("treinos").select("id").eq("id", meu)).length, 0);
+    } finally { ok(await admin.from("treinos").delete().eq("id", meu)); }
+  });
+  test("água e atividades só o aluno vê; objetivo e avaliação a equipe também", async () => {
+    for (const quem of ["donoA", "profA"]) {
+      for (const t of ["agua", "atividades"]) assert.deepEqual(ok(await P[quem].from(t).select("*")), [], `${quem} ${t}`);
+      for (const t of ["objetivos", "avaliacoes"]) assert.equal(ok(await P[quem].from(t).select("academia_id")).length, 1, `${quem} ${t}`);
+    }
+    recusado(await P.alunoA.from("atividades").insert({ academia_id: A.id, aluno_id: T.A.aluno, tipo: "corrida", minutos: 10, dia: "2099-01-01" }).select());
+    recusado(await P.alunoA2.from("avaliacoes").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, treino_id: T.A.treino, esforco: 1 }).select());
+  });
+  test("ranking só mostra quem aceitou, sem nome completo e sem menor de idade", async () => {
+    const ver = async (quem) => ok(await P[quem].rpc("ranking", { p_academia: A.id }));
+    assert.deepEqual(await ver("alunoA2"), []);
+    ok(await P.alunoA.from("preferencias").update({ no_ranking: true }).eq("aluno_id", T.A.aluno));
+    ok(await admin.from("membros").update({ nome: "Ana Maria Souza" }).eq("id", T.A.aluno));
+    try {
+      assert.deepEqual(await ver("alunoA2"), [{ nome: "Ana S.", dias: 1, eu: false }]);
+      for (const quem of ["alunoB", "donoB", "solto", "sistema"]) assert.deepEqual(await ver(quem), [], quem);
+      ok(await admin.from("cadastros").update({ nascimento: `${new Date().getFullYear() - 15}-01-01` }).eq("aluno_id", T.A.aluno));
+      assert.deepEqual(await ver("alunoA"), []);
+    } finally {
+      ok(await admin.from("cadastros").update({ nascimento: "1990-05-10" }).eq("aluno_id", T.A.aluno));
+      ok(await admin.from("membros").update({ nome: "alunoA" }).eq("id", T.A.aluno));
+      ok(await P.alunoA.from("preferencias").update({ no_ranking: false }).eq("aluno_id", T.A.aluno));
+    }
   });
   test("só o dono publica avisos, e a equipe não vê as preferências do aluno", async () => {
     for (const quem of ["profA", "alunoA"]) {
@@ -231,7 +282,7 @@ describe("cada papel mexe só no que é dele", () => {
   test("visitante vê só a marca da academia, pelas funções liberadas", async () => {
     const v = novo(), m = ok(await v.rpc("marca_publica", { p_slug: A.slug }));
     assert.deepEqual(Object.keys(m[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
-    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["movimento", { p_academia: A.id }], ["treinos_de_hoje", { p_academia: A.id }], ["recebido_por_mes", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
+    for (const [f, a] of [["beber", { p_academia: A.id, p_ml: 1 }], ["ranking", { p_academia: A.id }], ["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["movimento", { p_academia: A.id }], ["treinos_de_hoje", { p_academia: A.id }], ["recebido_por_mes", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
       assert.equal((await v.rpc(f, a)).error?.code, "42501", f);
   });
   test("editar o treino guarda o histórico do aluno", async () => {

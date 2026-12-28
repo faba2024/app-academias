@@ -1,6 +1,9 @@
 import { EXERCICIOS } from "./exercicios";
+import { unidade } from "./unidade";
 
-type Item = { exercicio: string; series: number; descanso: number };
+export { unidade };
+
+type Item = { exercicio: string; series: number; descanso: number; reps?: string };
 const CAPA: Record<string, string> = { Peito: "peito", Costas: "costas", Ombros: "ombros", "Braços": "bracos", Pernas: "pernas", "Abdômen": "abdomen", Cardio: "cardio" };
 export const capaDoGrupo = (g: string) => CAPA[g] ?? "entrada";
 const exercicio = (id: string) => EXERCICIOS.find((e) => e.id === id);
@@ -17,14 +20,16 @@ export function capaDe(itens: Item[]) {
   if (itens.some((i) => i.exercicio === "elevacao-pelvica" || i.exercicio === "gluteo-polia")) return "gluteos";
   return capaDoGrupo(gruposDe(itens)[0]);
 }
-/** Tempo estimado: 45 segundos por série mais os descansos, arredondado de 5 em 5 minutos. */
-export const minutosDe = (itens: Item[]) => Math.max(5, Math.round(itens.reduce((s, i) => s + i.series * (45 + i.descanso), 0) / 300) * 5);
+/** Tempo estimado: 45 segundos por série (ou os minutos do cardio) mais os descansos, arredondado de 5 em 5 minutos. */
+export const minutosDe = (itens: Item[]) => Math.max(5, Math.round(itens.reduce((s, i) => s + i.series * ((i.reps && unidade(i.reps) === "min" ? parseInt(i.reps) * 60 || 45 : 45) + i.descanso), 0) / 300) * 5);
 export const seriesDe = (itens: Item[]) => itens.reduce((s, i) => s + i.series, 0);
 
 const DIA = 864e5;
 export const soma = (d: string, n: number) => new Date(Date.parse(d) + n * DIA).toISOString().slice(0, 10);
 /** Segunda-feira da semana daquele dia. */
 export const segunda = (d: string) => soma(d, -((new Date(Date.parse(d)).getUTCDay() + 6) % 7));
+/** 0 para segunda, 6 para domingo. */
+export const diaDaSemana = (d: string) => (new Date(Date.parse(d)).getUTCDay() + 6) % 7;
 /** Semanas seguidas batendo a meta. A semana atual só entra quando já bateu. */
 export function sequencia(dias: Set<string>, meta: number, hoje: string) {
   const conta = (s: string) => Array.from({ length: 7 }, (_, i) => soma(s, i)).filter((d) => dias.has(d)).length;

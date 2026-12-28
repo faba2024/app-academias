@@ -22,6 +22,11 @@ const TRACOS = {
   qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2",
   celular: "M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
   conversa: "M4 5h16v11H10l-4 4v-4H4z",
+  gota: "M12 3.5c3.500 4 6 7 6 10.200a6 6 0 0 1-12 0c0-3.200 2.500-6.200 6-10.200z",
+  corrida: "M13 3L5 13.500h6L10 21l8-10.500h-6z",
+  agenda: "M5 6h14v14H5zM5 10.500h14M9 3.500V7M15 3.500V7",
+  balanca: "M5 4h14v16H5zM8 8.500a5.500 5.500 0 0 1 8 0M12 11.500l1.500-3.500",
+  prancheta: "M8 5H5.500v15.500h13V5H16M8 3.500h8v4H8zM8.500 12h7M8.500 16h5",
   trofeu: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 4.500 4 5M17 6h3.500c0 3-1.500 4.500-4 5M12 14v4M8 20.500h8M9.500 18h5",
 } as const;
 export type NomeIcone = keyof typeof TRACOS;

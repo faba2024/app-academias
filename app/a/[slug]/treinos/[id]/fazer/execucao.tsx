@@ -4,17 +4,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Item } from "@/lib/dados";
 import type { Exercicio } from "@/lib/exercicios";
-import { numero, plural, quilos } from "@/lib/formato";
+import { numero, quilos } from "@/lib/formato";
 import { Capa, Foto } from "@/app/foto";
 import { Icone } from "@/app/icones";
 import { ChamarProfessor } from "@/app/chamados";
+import { unidade } from "@/lib/unidade";
+import { ComoFoi } from "./como-foi";
 import { Instrutor } from "../../../exercicios/[id]/instrutor";
 
 export type Feita = { item: string; numero: number; reps: number | null; carga: number | null };
 type Linha = { reps: string; carga: string; feita: boolean };
 type Props = {
   slug: string; treino: string; nome: string; academia: string; capa: string; itens: Item[]; exercicios: Exercicio[]; feitas: Feita[];
-  ultima: Record<string, number>; maior: Record<string, number>; inicio: string | null; fim: string | null; pasta: string; destaque: string; aprovados: string[];
+  ultima: Record<string, number>; maior: Record<string, number>; inicio: string | null; fim: string | null; avaliacao: { esforco: number; comentario: string } | null; doAluno: boolean; pasta: string; destaque: string; aprovados: string[];
 };
 const mostra = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n).replace(".", ","));
 const relogio = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -32,7 +34,7 @@ function toca() {
   }
 }
 
-export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios, feitas, ultima, maior, inicio, fim, pasta, destaque, aprovados }: Props) {
+export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios, feitas, ultima, maior, inicio, fim, avaliacao, doAluno, pasta, destaque, aprovados }: Props) {
   const rota = useRouter(), base = `/a/${slug}`, ficha = useMemo(() => new Map(exercicios.map((e) => [e.id, e])), [exercicios]);
   const [linhas, setLinhas] = useState<Record<string, Linha[]>>(() => Object.fromEntries(itens.map((i) => [i.id, Array.from({ length: i.series }, (_, n) => {
     const f = feitas.find((x) => x.item === i.id && x.numero === n + 1);
@@ -94,12 +96,12 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
   }
   const vai = (p: number) => { setPos(p); setErro(""); scrollTo({ top: 0 }); };
 
-  const i = itens[pos], ex = ficha.get(i.exercicio), falta = linhas[i.id].findIndex((l) => !l.feita);
+  const i = itens[pos], un = unidade(i.reps), ex = ficha.get(i.exercicio), falta = linhas[i.id].findIndex((l) => !l.feita);
   const proximo = [...itens.slice(pos + 1), ...itens.slice(0, pos)].find((x) => !completo(x.id));
   const resta = descanso ? Math.max(0, Math.ceil((descanso.ate - agora) / 1000)) : 0;
 
   if (resumo) {
-    const kg = itens.reduce((s, x) => s + linhas[x.id].reduce((y, l) => y + (l.feita ? (numero(l.reps) ?? 0) * (numero(l.carga) ?? 0) : 0), 0), 0);
+    const kg = itens.reduce((s, x) => s + linhas[x.id].reduce((y, l) => y + (l.feita && unidade(x.reps) === "reps" ? (numero(l.reps) ?? 0) * (numero(l.carga) ?? 0) : 0), 0), 0);
     const recordes = itens.flatMap((x) => { const m = Math.max(0, ...linhas[x.id].filter((l) => l.feita).map((l) => numero(l.carga) ?? 0)); return maior[x.exercicio] && m > maior[x.exercicio] ? [{ id: x.exercicio, m, antes: maior[x.exercicio] }] : []; });
     const min = Math.round((acabou - comecou) / 6e4), texto = `Treino de ${nome} concluído na ${academia}: ${prontas} séries e ${Math.round(kg).toLocaleString("pt-BR")} kg levantados.`;
     return (
@@ -107,6 +109,7 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
         <Capa nome={capa} classe="principal" ja><p className="capa-olho">{nome}</p><h1>{prontas === total ? "Treino concluído" : "Treino encerrado"}</h1></Capa>
         <dl className="placar"><div><dt>séries</dt><dd>{prontas}</dd></div><div><dt>quilos</dt><dd>{Math.round(kg).toLocaleString("pt-BR")}</dd></div>{min >= 1 && min <= 240 && <div><dt>minutos</dt><dd>{min}</dd></div>}</dl>
         {recordes.length > 0 && <section><h2>Recordes de hoje</h2><ul className="lista">{recordes.map((r) => <li key={r.id}><Foto id={r.id} tam={56} /><span className="cresce"><b>{ficha.get(r.id)?.nome}</b><small className="suave">Antes: {quilos(r.antes)}</small></span><b className="valor">{quilos(r.m)}</b></li>)}</ul></section>}
+        <ComoFoi slug={slug} treino={treino} antes={avaliacao} />
         <div className="ficha">
           <button type="button" className="botao" disabled={saindo} onClick={sair}>{saindo ? "Salvando" : "Voltar ao início"}</button>
           {erro && <p className="erro" role="alert">{erro}</p>}
@@ -132,14 +135,14 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
       <div className="fazer">
         <div className="titulo"><div><p className="suave">Exercício {pos + 1} de {itens.length}</p><h1>{ex?.nome}</h1></div>
           <div className="fila junto"><button type="button" className="redondo" aria-label="Exercício anterior" disabled={!pos} onClick={() => vai(pos - 1)}><Icone nome="volta" /></button><button type="button" className="redondo" aria-label="Próximo exercício" disabled={pos === itens.length - 1} onClick={() => vai(pos + 1)}><Icone nome="vai" /></button></div></div>
-        <p className="suave">{plural(i.series, "série", "séries")} de {i.reps}. Descanso {i.descanso} s.{maior[i.exercicio] ? ` Sua maior carga: ${quilos(maior[i.exercicio])}.` : ""}</p>
-        {i.nota && <p className="recado"><strong>Recado do professor:</strong> {i.nota}</p>}
+        <p className="suave">{i.series > 1 ? `${i.series} séries de ` : ""}{i.reps}{un === "reps" && !/[a-z]/i.test(i.reps) ? " repetições" : ""}.{i.descanso ? ` Descanso ${i.descanso} s.` : ""}{maior[i.exercicio] ? ` Sua maior carga: ${quilos(maior[i.exercicio])}.` : ""}</p>
+        {i.nota && <p className="recado"><strong>{doAluno ? "Sua anotação:" : "Recado do professor:"}</strong> {i.nota}</p>}
         <ol className="series">
           {linhas[i.id].map((l, n) => (
             <li key={n} className={l.feita ? "feita" : n === falta ? "vez" : undefined}>
               <b>{n + 1}</b>
-              <label><input inputMode="numeric" value={l.reps} aria-label={`Repetições da série ${n + 1}`} onFocus={(e) => e.target.select()} onChange={(e) => troca(i.id, n, { reps: e.target.value })} onBlur={() => l.feita && grava(i, n, l, {})} />reps</label>
-              <label><input inputMode="decimal" value={l.carga} aria-label={`Carga da série ${n + 1} em quilos`} onFocus={(e) => e.target.select()} onChange={(e) => troca(i.id, n, { carga: e.target.value })} onBlur={() => l.feita && grava(i, n, l, {})} />kg</label>
+              <label><input inputMode="numeric" value={l.reps} aria-label={`${un === "min" ? "Minutos" : un === "s" ? "Segundos" : "Repetições"} da série ${n + 1}`} onFocus={(e) => e.target.select()} onChange={(e) => troca(i.id, n, { reps: e.target.value })} onBlur={() => l.feita && grava(i, n, l, {})} />{un}</label>
+              {un === "min" ? <span /> : <label><input inputMode="decimal" value={l.carga} aria-label={`Carga da série ${n + 1} em quilos`} onFocus={(e) => e.target.select()} onChange={(e) => troca(i.id, n, { carga: e.target.value })} onBlur={() => l.feita && grava(i, n, l, {})} />kg</label>}
               <button type="button" aria-pressed={l.feita} aria-label={`Série ${n + 1} feita`} onClick={() => marca(i, n)}><Icone nome="certo" /></button>
             </li>
           ))}

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { supabase } from "./supabase";
 import type { CoresAcademia } from "./cores";
 import { hoje } from "./formato";
+import type { Nivel, Objetivo } from "./programas-nomes";
 
 export type Fonte = "barlow" | "nunito" | "archivo" | "rubik";
 export type Papel = "dono" | "professor" | "aluno";
@@ -72,15 +73,15 @@ export async function alunoDa(academiaId: string, id: string) {
 export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export type Item = { id: string; exercicio: string; ordem: number; series: number; reps: string; carga: number | null; descanso: number; nota: string };
-export type Treino = { id: string; aluno_id: string; nome: string; montado_por: string; criado_em: string; itens: Item[] };
-const TREINO = "id,aluno_id,nome,montado_por,criado_em,itens:treino_itens(id,exercicio,ordem,series,reps,carga,descanso,nota)";
+export type Treino = { id: string; aluno_id: string; nome: string; montado_por: string; do_aluno: boolean; criado_em: string; itens: Item[] };
+const TREINO = "id,aluno_id,nome,montado_por,do_aluno,criado_em,itens:treino_itens(id,exercicio,ordem,series,reps,carga,descanso,nota)";
 export async function treinosDo(alunoId: string) {
   const sb = await supabase();
   return certo(await sb.from("treinos").select(TREINO).eq("aluno_id", alunoId).eq("ativo", true).order("criado_em").order("ordem", { referencedTable: "treino_itens" })) as Treino[];
 }
 export async function treinosRecentes(academiaId: string) {
   const sb = await supabase();
-  return certo(await sb.from("treinos").select(TREINO).eq("academia_id", academiaId).eq("ativo", true).order("criado_em", { ascending: false }).limit(40)
+  return certo(await sb.from("treinos").select(TREINO).eq("academia_id", academiaId).eq("ativo", true).eq("do_aluno", false).order("criado_em", { ascending: false }).limit(40)
     .order("ordem", { referencedTable: "treino_itens" })) as Treino[];
 }
 
@@ -139,10 +140,10 @@ export async function sessoesDo(alunoId: string) {
   const sb = await supabase();
   return (certo(await sb.rpc("sessoes", { p_aluno: alunoId })) as Sessao[]).map((s) => ({ ...s, series: Number(s.series), quilos: Number(s.quilos) }));
 }
-export type Preferencias = { meta_semanal: number; favoritos: string[]; medidas_adiadas: string | null };
+export type Preferencias = { meta_semanal: number; favoritos: string[]; medidas_adiadas: string | null; agenda: string[]; agua_meta: number; no_ranking: boolean };
 export async function preferenciasDo(alunoId: string) {
   const sb = await supabase();
-  return (certo(await sb.from("preferencias").select("meta_semanal,favoritos,medidas_adiadas").eq("aluno_id", alunoId).maybeSingle()) as Preferencias | null) ?? { meta_semanal: 3, favoritos: [], medidas_adiadas: null };
+  return (certo(await sb.from("preferencias").select("meta_semanal,favoritos,medidas_adiadas,agenda,agua_meta,no_ranking").eq("aluno_id", alunoId).maybeSingle()) as Preferencias | null) ?? { meta_semanal: 3, favoritos: [], medidas_adiadas: null, agenda: [], agua_meta: 2000, no_ranking: false };
 }
 export type Aviso = { id: string; titulo: string; texto: string; ate: string | null; criado_em: string };
 /** Avisos ainda valendo, do mais novo para o mais antigo. */
@@ -163,10 +164,10 @@ export async function recebidoPorMes(academiaId: string) {
   const sb = await supabase();
   return (certo(await sb.rpc("recebido_por_mes", { p_academia: academiaId })) as { mes: string; total: number }[]).map((m) => ({ mes: m.mes, total: Number(m.total) }));
 }
-/** Alunos que têm pelo menos um treino montado. */
+/** Alunos que têm pelo menos um treino montado pela equipe. O que o aluno criou sozinho não conta. */
 export async function comTreino(academiaId: string) {
   const sb = await supabase();
-  return new Set((certo(await sb.from("treinos").select("aluno_id").eq("academia_id", academiaId).eq("ativo", true)) as { aluno_id: string }[]).map((t) => t.aluno_id));
+  return new Set((certo(await sb.from("treinos").select("aluno_id").eq("academia_id", academiaId).eq("ativo", true).eq("do_aluno", false)) as { aluno_id: string }[]).map((t) => t.aluno_id));
 }
 
 export async function nascimentoDo(alunoId: string) {
@@ -178,4 +179,34 @@ export type Medida = { dia: string; peso: number; altura: number | null };
 export async function medidasDo(alunoId: string) {
   const sb = await supabase();
   return (certo(await sb.from("medidas").select("dia,peso,altura").eq("aluno_id", alunoId).order("dia", { ascending: false }).limit(200)) as Medida[]).map((m) => ({ ...m, peso: Number(m.peso) })).reverse();
+}
+
+export async function objetivoDo(alunoId: string) {
+  const sb = await supabase();
+  return certo(await sb.from("objetivos").select("objetivo,nivel").eq("aluno_id", alunoId).maybeSingle()) as { objetivo: Objetivo; nivel: Nivel } | null;
+}
+/** Água por dia, dos últimos registros. O banco só devolve para o próprio aluno. */
+export async function aguaDo(alunoId: string) {
+  const sb = await supabase();
+  return new Map((certo(await sb.from("agua").select("dia,ml").eq("aluno_id", alunoId).order("dia", { ascending: false }).limit(14)) as { dia: string; ml: number }[]).map((a) => [a.dia, a.ml]));
+}
+export type Atividade = { id: string; tipo: string; dia: string; minutos: number; km: number | null };
+export async function atividadesDo(alunoId: string) {
+  const sb = await supabase();
+  return (certo(await sb.from("atividades").select("id,tipo,dia,minutos,km").eq("aluno_id", alunoId).order("dia", { ascending: false }).order("criado_em", { ascending: false }).limit(400)) as Atividade[]).map((a) => ({ ...a, km: a.km === null ? null : Number(a.km) }));
+}
+export type Avaliacao = { treino_id: string; dia: string; esforco: number; comentario: string };
+export async function avaliacoesDo(alunoId: string) {
+  const sb = await supabase();
+  return certo(await sb.from("avaliacoes").select("treino_id,dia,esforco,comentario").eq("aluno_id", alunoId).order("dia", { ascending: false }).limit(10)) as Avaliacao[];
+}
+export async function rankingDa(academiaId: string) {
+  const sb = await supabase();
+  return (certo(await sb.rpc("ranking", { p_academia: academiaId })) as { nome: string; dias: number; eu: boolean }[]).map((p) => ({ ...p, dias: Number(p.dias) }));
+}
+export type SerieFeita = { dia: string; numero: number; reps: number | null; carga: number | null };
+/** Séries de um exercício, da mais nova para a mais antiga. */
+export async function seriesDoExercicio(alunoId: string, exercicio: string) {
+  const sb = await supabase();
+  return (certo(await sb.from("series_feitas").select("dia,numero,reps,carga").eq("aluno_id", alunoId).eq("exercicio", exercicio).order("dia", { ascending: false }).order("numero").limit(200)) as SerieFeita[]).map((s) => ({ ...s, carga: s.carga === null ? null : Number(s.carga) }));
 }

@@ -3,12 +3,13 @@ import { useState, useTransition } from "react";
 import { limpa, numero, plural } from "@/lib/formato";
 import { Foto } from "@/app/foto";
 import { Icone } from "@/app/icones";
-import { salvarTreino } from "../../../acoes";
+import type { Retorno } from "@/app/pecas";
+import type { ItemEditado } from "../../../acoes";
 
 type Opcao = { id: string; nome: string; grupo: string; trabalha: string; series: number; reps: string; descanso: number };
 type Parte = { id: string | null; exercicio: string; series: number | string; reps: string; carga: string; descanso: number | string; nota: string };
 
-export function Montador({ slug, aluno, treino, nome: nome0, itens: itens0, catalogo, grupos }: { slug: string; aluno: string; treino: string | null; nome: string; itens: Parte[]; catalogo: Opcao[]; grupos: string[] }) {
+export function Montador({ salvar, meu, nome: nome0, itens: itens0, catalogo, grupos }: { salvar: (nome: string, itens: ItemEditado[]) => Promise<Retorno>; meu?: boolean; nome: string; itens: Parte[]; catalogo: Opcao[]; grupos: string[] }) {
   const [nome, setNome] = useState(nome0), [itens, setItens] = useState(() => itens0.map((i, chave) => ({ ...i, chave }))), [proxima, setProxima] = useState(itens0.length);
   const [busca, setBusca] = useState(""), [grupo, setGrupo] = useState(grupos[0]), [erro, setErro] = useState(""), [salvando, inicia] = useTransition(), [catalogoAberto, setCatalogoAberto] = useState(false);
   const series = itens.reduce((s, i) => s + (Number(i.series) || 0), 0), minutos = Math.round(itens.reduce((s, i) => s + (Number(i.series) || 0) * (45 + (Number(i.descanso) || 0)), 0) / 300) * 5;
@@ -21,7 +22,7 @@ export function Montador({ slug, aluno, treino, nome: nome0, itens: itens0, cata
     const ruim = prontos.find((i) => !Number.isInteger(i.series) || i.series < 1 || i.series > 10 || !i.reps || i.carga === undefined || (i.carga ?? 0) > 999 || !Number.isInteger(i.descanso) || i.descanso < 0 || i.descanso > 600);
     if (ruim) return setErro(`Confira ${catalogo.find((e) => e.id === ruim.exercicio)?.nome}: séries de 1 a 10, repetições preenchidas, carga até 999 kg e descanso até 600 segundos.`);
     setErro("");
-    inicia(async () => { const r = await salvarTreino(slug, aluno, treino, nome, prontos.map((i) => ({ ...i, carga: i.carga ?? null }))); if (r?.erro) setErro(r.erro); });
+    inicia(async () => { const r = await salvar(nome, prontos.map((i) => ({ ...i, carga: i.carga ?? null }))); if (r?.erro) setErro(r.erro); });
   };
   return (
     <div className="colunas monta">
@@ -40,9 +41,9 @@ export function Montador({ slug, aluno, treino, nome: nome0, itens: itens0, cata
                 <label className="campo">Séries<input inputMode="numeric" value={i.series} onChange={(v) => muda(n, { series: v.target.value })} /></label>
                 <label className="campo">Reps<input value={i.reps} maxLength={12} onChange={(v) => muda(n, { reps: v.target.value })} /></label>
                 <label className="campo">Carga kg<input inputMode="decimal" value={i.carga} onChange={(v) => muda(n, { carga: v.target.value })} /></label>
-                <label className="campo">Descanso s<input inputMode="numeric" value={i.descanso} onChange={(v) => muda(n, { descanso: v.target.value })} /></label>
+                <label className="campo">Pausa s<input inputMode="numeric" value={i.descanso} onChange={(v) => muda(n, { descanso: v.target.value })} /></label>
               </div>
-              <label className="campo">Recado para o aluno<input value={i.nota} maxLength={160} onChange={(v) => muda(n, { nota: v.target.value })} /></label>
+              <label className="campo">{meu ? "Anotação" : "Recado para o aluno"}<input value={i.nota} maxLength={160} onChange={(v) => muda(n, { nota: v.target.value })} /></label>
             </li>
           );
         })}</ol> : <p className="suave">Escolha os exercícios. As séries já vêm preenchidas com um exemplo para você ajustar.</p>}

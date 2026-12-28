@@ -15,7 +15,7 @@ const atualiza = (slug: string) => revalidatePath(`/a/${slug}`, "layout");
 const texto = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
 
 /* ---------- aluno ---------- */
-async function prefere(slug: string, mudanca: { meta_semanal?: number; favoritos?: string[]; medidas_adiadas?: string }): Promise<Retorno> {
+export async function prefere(slug: string, mudanca: { meta_semanal?: number; favoritos?: string[]; medidas_adiadas?: string; agenda?: string[]; agua_meta?: number; no_ranking?: boolean }): Promise<Retorno> {
   const { academia, membro, sb } = await acesso(slug, "aluno");
   const antes = await sb.from("preferencias").update(mudanca).eq("aluno_id", membro).select("aluno_id");
   if (antes.error) return falha("mudar preferências", antes.error);
