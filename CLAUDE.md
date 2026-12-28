@@ -26,13 +26,22 @@ O objetivo principal é **facilitar a vida de quem trabalha na academia**: o alu
 
 Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:8000/demo-4d/`. Abrir o arquivo com dois cliques não funciona, porque o navegador bloqueia as texturas.
 - App da Fase 1 (Next.js) na raiz: telas em `app/`, acesso ao banco em `lib/dados.ts`, tabelas e RLS em `supabase/migrations/`, teste de separação em `testes/`. Como rodar: `docs/COMO-TESTAR.md`.
-  - O navegador nunca fala direto com o Supabase. O app usa só a chave pública; a secreta é só para `npm run exemplos` e `npm run teste`.
+  - O navegador nunca fala direto com o Supabase. O app usa só a chave pública; a secreta fica em `lib/admin.ts`, só para criar login e senha, sempre depois de conferir a permissão com o login da pessoa.
   - O dono do sistema não vê professores nem alunos, por privacidade. Toda tabela nova entra no teste de separação.
 
 - Fase 2: catálogo em `/a/<academia>/exercicios` e um endereço por exercício (`/a/<academia>/exercicios/leg-press`, base do QR Code; quem não entrou faz login e volta para ele).
   - `motor-4d/cena.js` é a cena usada no app (luz, câmera, qualidade que cai sozinha em aparelho fraco). O motor continua em `demo-4d/`.
   - `ferramentas/copiar-4d.mjs` roda antes de `dev` e `build`: copia o motor para `public/4d/` e gera `lib/exercicios.json`. Não edite esses dois à mão.
   - Revisão do profissional: `APROVACOES` em `lib/exercicios.ts`. Exercício sem revisão mostra o aviso na tela.
+
+- Fases 3 a 6 e instalação: toda tela e ação de academia começa por `acesso(slug, ...papeis)` em `lib/dados.ts`; ações em `app/a/[slug]/acoes.ts` e `app/sistema/acoes.ts`.
+  - Treino: `treinos`, `treino_itens` (gravados juntos por `salvar_treino`) e `series_feitas`. O aluno só marca o dia de hoje; tirar um exercício não apaga o histórico.
+  - Mensalidade: `fichas` e `pagamentos`. O professor não vê. A conta de atraso é a função `mensalidades` no banco.
+  - Marca: `app/tema.ts` e `lib/cores.ts`. Entrada, ícone e manifesto por academia em `app/marca/[slug]/`. Antes do login só saem nome, logo e cores (`marca_publica`, `logo_publica`).
+  - Senha provisória: aparece uma vez para a recepção; `eu()` manda para `/senha` até a pessoa criar a dela.
+  - Fotos das listas: `public/fotos/`, tiradas do 4D por `ferramentas/miniaturas.mjs`. Refaça quando um exercício mudar.
+  - Chamados: a tela da equipe confere a cada 10 segundos e só avisa com o app aberto.
+- Visual: siga `referencia/telas/`. Listas com linha fina e foto do 4D; caixa preenchida só para o que pede ação. Nada de cartões empilhados, degradê, emoji ou ícone de enfeite.
 
 ## Tecnologia
 - Next.js (App Router) com TypeScript, Supabase (login, banco, arquivos) e Vercel.

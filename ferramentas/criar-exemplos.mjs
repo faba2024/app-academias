@@ -35,7 +35,7 @@ const prontas = new Map();
 const conta = (email) => prontas.get(email) ?? prontas.set(email, criaConta(email)).get(email);
 async function criaConta(email) {
   const id = usuarios.get(email);
-  if (id) { ok(await sb.auth.admin.updateUserById(id, { password: SENHA_EXEMPLOS })); return id; }
+  if (id) { ok(await sb.auth.admin.updateUserById(id, { password: SENHA_EXEMPLOS, app_metadata: { senha_provisoria: false } })); return id; }
   return ok(await sb.auth.admin.createUser({ email, password: SENHA_EXEMPLOS, email_confirm: true })).user.id;
 }
 

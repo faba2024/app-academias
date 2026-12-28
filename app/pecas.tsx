@@ -1,5 +1,5 @@
 "use client";
-import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { limpa } from "@/lib/formato";
 
 export type Retorno = { erro?: string; ok?: string; acesso?: { nome: string; email: string; senha: string; endereco: string; telefone?: string } } | null;
@@ -25,10 +25,11 @@ export function Formulario({ acao, botao, children, simples, limparAoSalvar }: {
 
 /** Senha provisória: aparece uma vez só, para a recepção passar para a pessoa. */
 function Acesso({ nome, email, senha, endereco, telefone }: NonNullable<NonNullable<Retorno>["acesso"]>) {
-  const [copiado, setCopiado] = useState(false);
+  const [copiado, setCopiado] = useState(false), caixa = useRef<HTMLDivElement>(null);
+  useEffect(() => caixa.current?.scrollIntoView({ block: "center" }), [senha]);
   const texto = `Oi, ${nome.split(" ")[0]}! Seu acesso ao app:\n${endereco}\nE-mail: ${email}\nSenha: ${senha}\nNo primeiro acesso você cria a sua senha.`;
   return (
-    <div className="bloco" role="status">
+    <div className="bloco" role="status" ref={caixa}>
       <strong>Acesso de {nome}</strong>
       <dl className="dados"><div><dt>E-mail</dt><dd>{email}</dd></div><div><dt>Senha</dt><dd>{senha}</dd></div></dl>
       <p>Anote ou envie agora. Por segurança, esta senha não aparece de novo.</p>

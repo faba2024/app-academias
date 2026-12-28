@@ -1,10 +1,19 @@
-# Como ligar e conferir o app (Fase 1)
+# Como ligar e conferir o app
+
+O app já está publicado: https://app-academias-faba9.vercel.app (o resto deste guia é para rodar no seu computador).
+
+## Roteiro rápido
+1. `aluno@vulcao.example`: marque uma série, veja o descanso contar e toque em **Chamar o professor**.
+2. `professor@vulcao.example`, em outro aparelho: o chamado aparece em até 10 segundos. Em **Alunos**, monte um treino para o Igor.
+3. `dono@vulcao.example`: veja quem atrasou, dê baixa em uma mensalidade e cadastre um aluno.
+4. `sistema@app.example`: cadastre uma academia com logo e cores e crie o acesso do dono.
+
 
 Precisa do Node.js 22.18 ou mais novo (https://nodejs.org, versão LTS).
 
 ## 1. Criar o banco no Supabase (só na primeira vez)
 1. Entre em https://supabase.com/dashboard e crie um **projeto novo** só para este app, região São Paulo.
-2. No menu, abra **SQL Editor**. Copie todo o conteúdo de `supabase/migrations/20261228000001_base.sql`, cole e clique em **Run**. Rode uma vez só.
+2. No menu, abra **SQL Editor**. Para cada arquivo de `supabase/migrations`, na ordem do nome: copie o conteúdo, cole e clique em **Run**. Uma vez só cada um.
 3. Em **Authentication**, abra a página de provedores de login (**Sign In / Providers**) e desligue **Allow new users to sign up**. O provedor de e-mail continua ligado.
 
 ## 2. Colocar as chaves
@@ -22,18 +31,18 @@ Na pasta do projeto, um comando por vez:
     npm run exemplos
     npm run teste
 
-O teste tem que terminar com `pass 27` e `fail 0`.
+O teste tem que terminar com `pass 41` e `fail 0`.
 
 ## 4. No computador
 Rode `npm run dev` e abra http://localhost:3000. Todas as contas usam a senha de `SENHA_EXEMPLOS`:
 
 | Conta | O que deve aparecer |
 |---|---|
-| `sistema@app.example` | As duas academias e seus donos |
-| `dono@vulcao.example` | Marcos Dias, Caio Ramos e Diego Alves, em tema escuro |
-| `professor@vulcao.example` | Só os alunos da Vulcão |
-| `aluno@vulcao.example` | Só o cadastro do Diego |
-| `dono@mare.example` | Ana Farias, Bruna Teles e Lívia Souto, em tema claro |
+| `sistema@app.example` | As academias, com número de alunos, sem nome de aluno |
+| `dono@vulcao.example` | Recebido no mês, atrasados e sumidos, em tema escuro |
+| `professor@vulcao.example` | Alunos sem treino e parados, sem ver mensalidade |
+| `aluno@vulcao.example` | O treino do Diego |
+| `aluno@mare.example` | O treino da Lívia, em tema claro |
 
 Para tentar "invadir": entre como `dono@vulcao.example` e abra http://localhost:3000/a/mare. Tem que dar "Página não encontrada".
 
