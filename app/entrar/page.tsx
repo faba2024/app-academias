@@ -4,7 +4,7 @@ import { configurado } from "@/lib/ambiente";
 import { destinoSeguro } from "@/lib/destino";
 import { equipePara } from "@/lib/convite";
 import { marcaDe } from "@/lib/dados";
-import { noAppDaEquipe, noPainel } from "@/lib/site";
+import { noAppDaEquipe, noAppDaLoja, noPainel } from "@/lib/site";
 import { Instalavel, InstalavelPainel } from "../instalavel";
 import { tema } from "../tema";
 import { Formulario } from "./formulario";
@@ -23,7 +23,7 @@ export async function generateMetadata(p: Props): Promise<Metadata> {
 }
 
 export default async function Entrar(p: Props) {
-  const { volta, marca, equipe, cria, convite } = await le(p);
+  const { volta, marca, equipe, cria, convite } = await le(p), loja = await noAppDaLoja();
   return (
     <div className="tela porta" style={marca ? tema(marca) : undefined}>
       {marca ? <Instalavel marca={marca} equipe={equipe} convite={convite} /> : (await noPainel()) && <InstalavelPainel />}
@@ -45,6 +45,7 @@ export default async function Entrar(p: Props) {
         {marca && !equipe && <Link className="botao simples largo-todo" href={`/cadastro/${marca.slug}`}>Criar cadastro</Link>}
         {marca && cria && <Link className="botao simples largo-todo" href={`/cadastro/${marca.slug}/equipe${convite ? `?c=${convite}` : ""}`}>Criar conta</Link>}
         {marca && equipe && !cria && <p className="suave nota">Ainda não tem login? Abra o link de cadastro que a academia mandou.</p>}
+        {loja && <Link className="botao simples largo-todo" href="/app?trocar=1">Trocar de academia</Link>}
         {marca && <p className="suave nota">Esqueceu a senha? {equipe ? "Peça uma nova para o dono da academia." : "Peça uma nova na recepção."}</p>}
       </main>
     </div>

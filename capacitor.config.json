@@ -1,0 +1,16 @@
+{
+  "appId": "app.academias.aluno",
+  "appName": "App Academias",
+  "webDir": "loja/www",
+  "appendUserAgent": "AppAcademiasNativo/1",
+  "backgroundColor": "#16130F",
+  "server": {
+    "url": "https://app-academias.vercel.app",
+    "appStartPath": "app",
+    "errorPath": "sem-internet.html"
+  },
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "LocalNotifications": { "presentationOptions": ["banner", "sound"] }
+  }
+}

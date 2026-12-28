@@ -1,7 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { acesso, UUID } from "@/lib/dados";
+import { createClient } from "@supabase/supabase-js";
+import { admin } from "@/lib/admin";
+import { ambiente } from "@/lib/ambiente";
+import { acesso, eu, UUID } from "@/lib/dados";
 import { hoje, numero } from "@/lib/formato";
 import { EXERCICIOS } from "@/lib/exercicios";
 import { ATIVIDADES, itensDe, NIVEIS, OBJETIVOS, PROGRAMAS } from "@/lib/programas";
@@ -110,4 +113,17 @@ export async function avaliarTreino(slug: string, treino: string, esforco: numbe
     if (error) return falha("avaliar treino", error);
   }
   return { ok: "Enviado" };
+}
+
+/** Exigência da Apple e da LGPD. Confere a senha, apaga os dados no banco e depois o login. */
+export async function excluirConta(slug: string, _: Retorno, d: FormData): Promise<Retorno> {
+  const { academia, sb } = await acesso(slug, "aluno"), { email, id } = await eu();
+  const { url, chave } = ambiente();
+  const teste = await createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } }).auth.signInWithPassword({ email, password: String(d.get("senha") ?? "") });
+  if (teste.error) return { erro: teste.error.status === 429 ? "Muitas tentativas. Espere alguns minutos." : "A senha não confere." };
+  const { data, error } = await sb.rpc("excluir_minha_conta", { p_academia: academia.id });
+  if (error) { console.error("Falha ao excluir conta:", error.code); return { erro: "Não foi possível excluir agora. Tente de novo." }; }
+  await sb.auth.signOut({ scope: "global" });
+  if (data === true) { const r = await admin().auth.admin.deleteUser(id); if (r.error) console.error("Conta excluída, mas o login ficou:", id, r.error.code); }
+  redirect(`/entrar?volta=${encodeURIComponent(`/a/${slug}`)}`);
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { vibrar } from "@/lib/celular";
 import { maxima } from "@/lib/unidade";
 import { numero, quilos } from "@/lib/formato";
 
@@ -7,7 +8,7 @@ export function Cronometro() {
   const [total, setTotal] = useState(60), [resta, setResta] = useState(60e3), [fim, setFim] = useState(0);
   useEffect(() => {
     if (!fim) return;
-    const t = setInterval(() => { const r = Math.max(0, fim - Date.now()); setResta(r); if (!r) { setFim(0); navigator.vibrate?.([200, 100, 200]); } }, 100);
+    const t = setInterval(() => { const r = Math.max(0, fim - Date.now()); setResta(r); if (!r) { setFim(0); vibrar([200, 100, 200]); } }, 100);
     return () => clearInterval(t);
   }, [fim]);
   const s = Math.ceil(resta / 1000), liga = (ms: number) => { setResta(ms); setFim(Date.now() + ms); };
@@ -45,7 +46,7 @@ export function Intervalado() {
   const [, forte, leve] = SERIES[qual], passou = inicio ? Math.max(0, Math.floor((agora - inicio) / 1000)) : 0, volta = Math.floor(passou / (forte + leve)), acabou = inicio > 0 && volta >= voltas;
   const dentro = passou % (forte + leve), vez = dentro < forte, resta = vez ? forte - dentro : forte + leve - dentro;
   useEffect(() => { if (!inicio || acabou) return; const t = setInterval(() => setAgora(Date.now()), 200); return () => clearInterval(t); }, [inicio, acabou]);
-  useEffect(() => { if (inicio) navigator.vibrate?.(acabou ? [300, 100, 300] : vez ? 300 : 120); }, [vez, acabou, inicio]);
+  useEffect(() => { if (inicio) vibrar(acabou ? [300, 100, 300] : vez ? 300 : 120); }, [vez, acabou, inicio]);
   return (
     <section><h2>Treino intervalado</h2>
       <p className="suave">Para esteira, bicicleta ou corda: alterne forte e leve.</p>

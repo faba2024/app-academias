@@ -362,6 +362,37 @@ describe("o que deve funcionar funciona", () => {
   });
 });
 
+describe("app da loja", () => {
+  test("procura academia sem login e só mostra o que é público", async () => {
+    const v = novo(), r = ok(await v.rpc("buscar_academias", { p_texto: A.slug }));
+    assert.deepEqual(r.map((x) => x.slug), [A.slug]);
+    assert.deepEqual(Object.keys(r[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
+    for (const p_texto of ["", "a", "%", "__", "a%"]) assert.deepEqual(ok(await v.rpc("buscar_academias", { p_texto })), [], p_texto);
+    ok(await admin.from("academias").update({ situacao: "removida" }).eq("id", B.id));
+    try { assert.deepEqual(ok(await v.rpc("buscar_academias", { p_texto: B.slug })), []); } finally { ok(await admin.from("academias").update({ situacao: "ativa" }).eq("id", B.id)); }
+  });
+  test("ninguém exclui conta em academia alheia, e equipe não usa essa saída", async () => {
+    for (const [quem, academia] of [["alunoB", A], ["alunoA", B], ["profA", A], ["donoA", A], ["solto", A]]) assert.equal((await P[quem].rpc("excluir_minha_conta", { p_academia: academia.id })).error?.code, "42501", quem);
+    assert.ok((await novo().rpc("excluir_minha_conta", { p_academia: A.id })).error);
+  });
+  test("excluir a conta apaga só os dados da própria pessoa e guarda o pagamento sem nome", async () => {
+    const conta = async (t, aluno) => ok(await admin.from(t).select("academia_id").eq("aluno_id", aluno)).length;
+    const DELA = ["treinos", "series_feitas", "chamados", "fichas", "preferencias", "cadastros", "medidas", "objetivos", "agua", "atividades", "avaliacoes"];
+    const antes = await Promise.all(DELA.map((t) => conta(t, M.alunoB.id))), pagos = await conta("pagamentos", M.alunoA.id);
+    assert.ok(pagos > 0);
+    assert.equal(ok(await P.alunoA.rpc("excluir_minha_conta", { p_academia: A.id })), true);
+    for (const t of DELA) assert.equal(await conta(t, M.alunoA.id), 0, t);
+    const m = await guardado(M.alunoA.id);
+    assert.deepEqual([m.nome, m.usuario_id, m.ativo], ["Conta excluída", null, false]);
+    assert.equal(await conta("pagamentos", M.alunoA.id), pagos);
+    for (const quem of ["alunoA", "donoA", "profA"]) assert.deepEqual(ok(await P[quem].from("membros").select("id").eq("id", M.alunoA.id)), [], quem);
+    assert.deepEqual(await Promise.all(DELA.map((t) => conta(t, M.alunoB.id))), antes);
+    // Sem pagamento, não sobra nada.
+    assert.equal(ok(await P.alunoA2.rpc("excluir_minha_conta", { p_academia: A.id })), true);
+    assert.deepEqual(ok(await admin.from("membros").select("id").eq("id", M.alunoA2.id)), []);
+  });
+});
+
 test("o texto continua legível com qualquer cor escolhida", () => {
   const cor = () => "#" + randomBytes(3).toString("hex");
   for (let i = 0; i < 3000; i++) {

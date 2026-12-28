@@ -8,6 +8,7 @@ import { numero, quilos } from "@/lib/formato";
 import { Capa, Foto } from "@/app/foto";
 import { Icone } from "@/app/icones";
 import { ChamarProfessor } from "@/app/chamados";
+import { avisarDescanso, vibrar } from "@/lib/celular";
 import { unidade } from "@/lib/unidade";
 import { ComoFoi } from "./como-foi";
 import { Instrutor } from "../../../exercicios/[id]/instrutor";
@@ -25,7 +26,7 @@ const relogio = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(
 let som: AudioContext | null = null;
 const acordaSom = () => { try { som ??= new AudioContext(); void som.resume(); } catch { som = null; } };
 function toca() {
-  navigator.vibrate?.([200, 100, 200]);
+  vibrar([200, 100, 200]);
   if (som?.state !== "running") return;
   for (const [quando, tom] of [[0, 660], [0.18, 880]]) {
     const o = som.createOscillator(), g = som.createGain(), t = som.currentTime + quando;
@@ -48,6 +49,9 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
 
   useEffect(() => { const t = setInterval(() => setAgora(Date.now()), 250); setAgora(Date.now()); return () => clearInterval(t); }, []);
   useEffect(() => { if (descanso && agora >= descanso.ate) { setDescanso(null); toca(); } }, [agora, descanso]);
+  // No app da loja, o celular avisa o fim do descanso mesmo com a tela apagada.
+  const ateQuando = descanso?.ate ?? 0;
+  useEffect(() => { if (!ateQuando) return; void avisarDescanso(ateQuando); return () => void avisarDescanso(0); }, [ateQuando]);
   // Tela acesa durante o treino, nos celulares que permitem.
   useEffect(() => {
     if (resumo) return;

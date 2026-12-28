@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { eNativo } from "./nativo";
 
 const noAr = process.env.VERCEL_ENV === "production";
 /** Endereço público do app. No ar usa sempre o domínio principal do projeto, porque os outros endereços da Vercel pedem login dela. */
@@ -25,4 +26,6 @@ export async function noEndereco(link: string) {
   if (noAr && new URL(link).host !== (await host())) redirect(link);
 }
 export const noAppDaEquipe = async () => noAr && new URL(EQUIPE).host === (await host());
+/** A pessoa está usando o app da App Store, e não o navegador. */
+export const noAppDaLoja = async () => eNativo((await headers()).get("user-agent"));
 export const noPainel = async () => !noAr || new URL(PAINEL).host === (await host());
