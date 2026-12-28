@@ -1,0 +1,70 @@
+"use client";
+import { startTransition, useActionState, useState, type ReactNode } from "react";
+import { limpa } from "@/lib/formato";
+
+export type Retorno = { erro?: string; ok?: string; acesso?: { nome: string; email: string; senha: string; endereco: string; telefone?: string } } | null;
+type Acao = (antes: Retorno, dados: FormData) => Promise<Retorno>;
+
+/** Formulário que mostra o resultado e não apaga o que foi digitado quando dá erro. */
+export function Formulario({ acao, botao, children, simples, limparAoSalvar }: { acao: Acao; botao: string; children?: ReactNode; simples?: boolean; limparAoSalvar?: boolean }) {
+  const [volta, enviar, enviando] = useActionState(async (a: Retorno, d: { dados: FormData; form: HTMLFormElement }) => {
+    const r = await acao(a, d.dados);
+    if (limparAoSalvar && !r?.erro) d.form.reset();
+    return r;
+  }, null);
+  return (
+    <form className="ficha" onSubmit={(e) => { e.preventDefault(); const form = e.currentTarget, dados = new FormData(form); startTransition(() => enviar({ dados, form })); }}>
+      {children}
+      {volta?.erro && <p className="erro" role="alert">{volta.erro}</p>}
+      <button className={simples ? "botao simples" : "botao"} disabled={enviando}>{enviando ? "Aguarde" : botao}</button>
+      {volta?.ok && !enviando && <p role="status" className="certo">{volta.ok}</p>}
+      {volta?.acesso && <Acesso {...volta.acesso} />}
+    </form>
+  );
+}
+
+/** Senha provisória: aparece uma vez só, para a recepção passar para a pessoa. */
+function Acesso({ nome, email, senha, endereco, telefone }: NonNullable<NonNullable<Retorno>["acesso"]>) {
+  const [copiado, setCopiado] = useState(false);
+  const texto = `Oi, ${nome.split(" ")[0]}! Seu acesso ao app:\n${endereco}\nE-mail: ${email}\nSenha: ${senha}\nNo primeiro acesso você cria a sua senha.`;
+  return (
+    <div className="bloco" role="status">
+      <strong>Acesso de {nome}</strong>
+      <dl className="dados"><div><dt>E-mail</dt><dd>{email}</dd></div><div><dt>Senha</dt><dd>{senha}</dd></div></dl>
+      <p>Anote ou envie agora. Por segurança, esta senha não aparece de novo.</p>
+      <div className="fila">
+        <button type="button" className="botao inverso" onClick={async () => { try { await navigator.clipboard.writeText(texto); setCopiado(true); } catch { setCopiado(false); } }}>{copiado ? "Copiado" : "Copiar mensagem"}</button>
+        {telefone && <a className="botao inverso" target="_blank" rel="noreferrer" href={`https://wa.me/55${telefone}?text=${encodeURIComponent(texto)}`}>Enviar no WhatsApp</a>}
+      </div>
+    </div>
+  );
+}
+
+/** Botão de ação única. Com "confirma", pede um segundo toque. */
+export function BotaoAcao({ acao, nome, confirma, cheio }: { acao: Acao; nome: string; confirma?: string; cheio?: boolean }) {
+  const [volta, enviar, enviando] = useActionState(acao, null), [perguntando, setPerguntando] = useState(false);
+  const vai = () => { setPerguntando(false); startTransition(() => enviar(new FormData())); };
+  const classe = cheio ? "botao" : "botao simples";
+  return (
+    <div className="acao">
+      {perguntando ? (
+        <div className="fila"><span>{confirma}</span><button type="button" className="botao" onClick={vai}>Confirmar</button><button type="button" className="botao simples" onClick={() => setPerguntando(false)}>Cancelar</button></div>
+      ) : <button type="button" className={classe} disabled={enviando} onClick={() => (confirma ? setPerguntando(true) : vai())}>{enviando ? "Aguarde" : nome}</button>}
+      {volta?.erro && <p className="erro" role="alert">{volta.erro}</p>}
+      {volta?.acesso && <Acesso {...volta.acesso} />}
+    </div>
+  );
+}
+
+/** Busca em uma lista já montada no servidor. */
+export function Busca({ rotulo, linhas }: { rotulo: string; linhas: { id: string; texto: string; corpo: ReactNode }[] }) {
+  const [busca, setBusca] = useState("");
+  const palavras = limpa(busca).split(/\s+/).filter(Boolean), achados = linhas.filter((l) => palavras.every((p) => limpa(l.texto).includes(p)));
+  return (
+    <>
+      <label className="campo">{rotulo}<input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} /></label>
+      <ul className="lista">{achados.map((l) => <li key={l.id}>{l.corpo}</li>)}</ul>
+      <p role="status" className="suave">{achados.length ? "" : "Ninguém encontrado com esse nome."}</p>
+    </>
+  );
+}

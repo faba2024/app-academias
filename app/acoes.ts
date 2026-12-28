@@ -2,6 +2,10 @@
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { destinoSeguro } from "@/lib/destino";
+import { createClient } from "@supabase/supabase-js";
+import { ambiente } from "@/lib/ambiente";
+import { admin } from "@/lib/admin";
+import type { Retorno } from "./pecas";
 
 export type EstadoEntrada = { erro: string; email: string } | null;
 
@@ -21,8 +25,31 @@ export async function entrar(_: EstadoEntrada, dados: FormData): Promise<EstadoE
   redirect(destinoSeguro(dados.get("volta")) ?? "/");
 }
 
-export async function sair() {
+export async function sair(dados: FormData) {
   const sb = await supabase();
   await sb.auth.signOut({ scope: "local" });
-  redirect("/entrar");
+  // Volta para a entrada com a cara da mesma academia.
+  const volta = destinoSeguro(dados.get("slug") ? `/a/${dados.get("slug")}` : null);
+  redirect(volta ? `/entrar?volta=${encodeURIComponent(volta)}` : "/entrar");
+}
+
+/** Troca a senha de quem está logado. No primeiro acesso não pede a atual, porque a pessoa acabou de usar. */
+export async function trocarSenha(_: Retorno, dados: FormData): Promise<Retorno> {
+  const sb = await supabase(), { data } = await sb.auth.getUser();
+  if (!data.user?.email) redirect("/entrar");
+  const nova = String(dados.get("nova") ?? ""), provisoria = Boolean(data.user.app_metadata.senha_provisoria);
+  if (nova.length < 8) return { erro: "Use uma senha com 8 letras ou números, no mínimo." };
+  const servico = admin();
+  if (!provisoria) {
+    const { url, chave } = ambiente();
+    const teste = await createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } }).auth.signInWithPassword({ email: data.user.email, password: String(dados.get("atual") ?? "") });
+    if (teste.error) return { erro: teste.error.status === 429 ? "Muitas tentativas. Espere alguns minutos." : "A senha atual não confere." };
+  }
+  const { error } = await servico.auth.admin.updateUserById(data.user.id, { password: nova, app_metadata: { senha_provisoria: false } });
+  if (error) return { erro: error.code === "weak_password" ? "Essa senha é fácil de adivinhar. Escolha outra." : "Não foi possível trocar agora. Tente de novo." };
+  // Trocar a senha encerra os logins abertos em todos os aparelhos. Este aqui entra de novo com a senha nova.
+  const volta = await sb.auth.signInWithPassword({ email: data.user.email, password: nova });
+  if (volta.error) redirect("/entrar");
+  if (provisoria) redirect("/");
+  return { ok: "Senha trocada. Os outros aparelhos vão pedir para entrar de novo." };
 }

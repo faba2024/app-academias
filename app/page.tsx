@@ -18,11 +18,9 @@ export default async function Inicio() {
   return (
     <Moldura>
       <h1>Escolha a academia</h1>
-      <div className="painel">
         <ul className="lista">
           {vinculos.map((v) => <li key={v.id}><Link href={`/a/${v.academias.slug}`}>{v.academias.nome}</Link></li>)}
         </ul>
-      </div>
     </Moldura>
   );
 }

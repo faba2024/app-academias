@@ -15,10 +15,15 @@ const novo = () => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, opcoes);
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 const marca = `teste-${randomBytes(4).toString("hex")}`, senha = randomBytes(18).toString("base64url");
 
-const usuarios = [], P = {}, M = {};
+const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos"];
+const usuarios = [], P = {}, M = {}, T = {};
 let A, B;
 const ids = (linhas) => linhas.map((l) => l.id).sort();
 const lista = (...nomes) => nomes.map((n) => M[n].id).sort();
+
+const ITEM = { exercicio: "leg-press", series: 3, reps: "12", carga: 80, descanso: 60, nota: "" };
+const serie = (t, mais = {}) => ({ academia_id: t.academia_id, aluno_id: t.aluno, item_id: t.item, treino_id: t.treino, exercicio: "leg-press", numero: 1, reps: 12, carga: 80, ...mais });
+const recusado = (r) => assert.ok(r.error || !r.data?.length, `deveria recusar: ${JSON.stringify(r.data)}`);
 
 async function pessoa(chave, academia, papel) {
   const email = `${chave}@${marca}.example`;
@@ -40,12 +45,25 @@ before(async () => {
     pessoa("sistema"), pessoa("solto"),
   ]);
   ok(await admin.from("donos_sistema").insert({ usuario_id: P.sistema.uid }));
+  // Cada academia recebe um registro em cada tabela, feito pela própria pessoa: prova também que o caminho certo funciona.
+  await Promise.all([["A", A], ["B", B]].map(async ([k, ac]) => {
+    const aluno = M[`aluno${k}`].id, academia_id = ac.id;
+    const treino = ok(await P[`prof${k}`].rpc("salvar_treino", { p_academia: academia_id, p_aluno: aluno, p_treino: null, p_nome: "Treino", p_itens: [ITEM] }));
+    const item = ok(await P[`aluno${k}`].from("treino_itens").select("id").eq("treino_id", treino).single()).id;
+    T[k] = { treino, item, aluno, academia_id };
+    ok(await P[`aluno${k}`].from("series_feitas").insert(serie(T[k])));
+    ok(await P[`aluno${k}`].from("chamados").insert({ academia_id, aluno_id: aluno, exercicio: "leg-press" }));
+    ok(await P[`dono${k}`].from("fichas").insert({ academia_id, aluno_id: aluno, telefone: "77900000000", valor_centavos: 9000, dia_vencimento: 1, inicio: "2026-01-01" }));
+    ok(await P[`dono${k}`].from("pagamentos").insert({ academia_id, aluno_id: aluno, referencia: "2026-01-01", valor_centavos: 9000 }));
+    ok(await P.sistema.from("logos").insert({ academia_id, png: "iVBORw0KGgoAAAA" }));
+  }));
 });
 
 after(async () => {
   const falhas = [];
   const tenta = async (p) => { const { error } = await p; if (error) falhas.push(error.message); };
   const academias = [A, B].filter(Boolean).map((a) => a.id);
+  if (academias.length) for (const t of ["series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("membros").delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("academias").delete().in("id", academias));
   for (const id of usuarios) await tenta(admin.auth.admin.deleteUser(id));
@@ -63,7 +81,7 @@ describe("cada perfil vê só o que é seu", () => {
     assert.deepEqual(ok(await P.solto.from("academias").select("id")), []);
   });
   test("visitante sem login é recusado em todas as tabelas", async () => {
-    for (const t of ["academias", "membros", "donos_sistema"]) assert.equal((await novo().from(t).select("*")).error?.code, "42501", t);
+    for (const t of ["academias", "membros", "donos_sistema", ...TABELAS]) assert.equal((await novo().from(t).select("*")).error?.code, "42501", t);
   });
 });
 
@@ -91,6 +109,90 @@ describe("academia A não alcança a B", () => {
   }
   test("ninguém leva um cadastro para outra academia", async () => {
     assert.equal((await P.donoA.from("membros").update({ academia_id: B.id }).eq("id", M.alunoA.id)).error?.code, "42501");
+  });
+});
+
+describe("treinos, mensalidades e chamados também são separados", () => {
+  const retrato = async (k) => JSON.stringify(await Promise.all(TABELAS.map(async (t) => ok(await admin.from(t).select("*").eq("academia_id", T[k].academia_id)))));
+  for (const quem of ["donoA", "profA", "alunoA"]) {
+    test(`${quem} não lê nada da B`, async () => {
+      for (const t of TABELAS) assert.deepEqual(ok(await P[quem].from(t).select("*").eq("academia_id", B.id)), [], t);
+      assert.deepEqual(ok(await P[quem].rpc("ultimos_treinos", { p_academia: B.id })), []);
+      assert.deepEqual(ok(await P[quem].rpc("evolucao", { p_aluno: T.B.aluno })), []);
+      assert.deepEqual(ok(await P[quem].rpc("mensalidades", { p_academia: B.id })), []);
+      assert.equal(Number(ok(await P[quem].rpc("recebido_no_mes", { p_academia: B.id }))), 0);
+      assert.deepEqual(ok(await P[quem].rpc("resumo_academias")), []);
+    });
+    test(`${quem} não cria, altera nem apaga na B`, async () => {
+      const antes = await retrato("B"), b = T.B, p = P[quem];
+      recusado(await p.rpc("salvar_treino", { p_academia: B.id, p_aluno: b.aluno, p_treino: null, p_nome: "Invasor", p_itens: [ITEM] }));
+      recusado(await p.rpc("salvar_treino", { p_academia: B.id, p_aluno: b.aluno, p_treino: b.treino, p_nome: "Invasor", p_itens: [ITEM] }));
+      // Mistura: academia A no papel, aluno ou treino da B por dentro.
+      recusado(await p.rpc("salvar_treino", { p_academia: A.id, p_aluno: b.aluno, p_treino: null, p_nome: "Invasor", p_itens: [ITEM] }));
+      recusado(await p.from("treino_itens").insert({ academia_id: A.id, treino_id: b.treino, ordem: 9, ...ITEM }).select());
+      recusado(await p.from("series_feitas").insert(serie(b, { numero: 2 })).select());
+      recusado(await p.from("chamados").insert({ academia_id: B.id, aluno_id: b.aluno }).select());
+      recusado(await p.from("fichas").insert({ academia_id: A.id, aluno_id: b.aluno }).select());
+      recusado(await p.from("pagamentos").insert({ academia_id: A.id, aluno_id: b.aluno, referencia: "2026-02-01", valor_centavos: 1 }).select());
+      recusado(await p.from("treinos").update({ nome: "X" }).eq("id", b.treino).select());
+      recusado(await p.from("treino_itens").update({ carga: 1 }).eq("id", b.item).select());
+      recusado(await p.from("series_feitas").update({ carga: 1 }).eq("academia_id", B.id).select());
+      recusado(await p.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("academia_id", B.id).select());
+      recusado(await p.from("fichas").update({ valor_centavos: 1 }).eq("academia_id", B.id).select());
+      recusado(await p.from("logos").update({ png: "iVBORw0KGgoBBBB" }).eq("academia_id", B.id).select());
+      for (const t of ["treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
+      assert.equal(await retrato("B"), antes);
+    });
+  }
+});
+
+describe("cada papel mexe só no que é dele", () => {
+  test("professor não vê telefone nem mensalidade", async () => {
+    for (const t of ["fichas", "pagamentos"]) assert.deepEqual(ok(await P.profA.from(t).select("*")), [], t);
+    recusado(await P.profA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-03-01", valor_centavos: 1 }).select());
+  });
+  test("um aluno não vê treino, série nem mensalidade de outro aluno", async () => {
+    for (const t of TABELAS) assert.deepEqual(ok(await P.alunoA2.from(t).select("*")), [], t);
+    recusado(await P.alunoA2.from("series_feitas").insert(serie(T.A, { aluno_id: M.alunoA2.id, numero: 3 })).select());
+  });
+  test("aluno não monta treino nem dá baixa na própria mensalidade", async () => {
+    recusado(await P.alunoA.rpc("salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: T.A.treino, p_nome: "Meu", p_itens: [ITEM] }));
+    recusado(await P.alunoA.from("treino_itens").update({ carga: 1 }).eq("id", T.A.item).select());
+    recusado(await P.alunoA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-03-01", valor_centavos: 1 }).select());
+    recusado(await P.alunoA.from("fichas").update({ valor_centavos: 1 }).eq("aluno_id", T.A.aluno).select());
+    recusado(await P.alunoA.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("aluno_id", T.A.aluno).select());
+  });
+  test("aluno não inventa série de outro dia", async () => {
+    assert.equal((await P.alunoA.from("series_feitas").insert(serie(T.A, { numero: 3, dia: "2026-01-01" }))).error?.code, "42501");
+  });
+  test("dono do sistema não vê treino, telefone nem pagamento de aluno", async () => {
+    for (const t of TABELAS.filter((t) => t !== "logos")) assert.deepEqual(ok(await P.sistema.from(t).select("*")), [], t);
+    const r = ok(await P.sistema.rpc("resumo_academias")).find((x) => x.academia_id === A.id);
+    assert.deepEqual([r.alunos, r.professores], [2, 1]);
+  });
+  test("visitante vê só a marca da academia, pelas funções liberadas", async () => {
+    const v = novo(), m = ok(await v.rpc("marca_publica", { p_slug: A.slug }));
+    assert.deepEqual(Object.keys(m[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
+    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
+      assert.equal((await v.rpc(f, a)).error?.code, "42501", f);
+  });
+  test("editar o treino guarda o histórico do aluno", async () => {
+    ok(await P.profA.rpc("salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: T.A.treino, p_nome: "Novo nome", p_itens: [{ ...ITEM, exercicio: "supino-reto" }, { ...ITEM, id: T.A.item, series: 4 }] }));
+    const itens = ok(await P.alunoA.from("treino_itens").select("id,exercicio,series").eq("treino_id", T.A.treino).order("ordem"));
+    assert.deepEqual(itens.map((i) => [i.exercicio, i.series]), [["supino-reto", 3], ["leg-press", 4]]);
+    assert.equal(itens[1].id, T.A.item);
+    ok(await P.profA.rpc("salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: T.A.treino, p_nome: "Sem leg", p_itens: [{ ...ITEM, exercicio: "supino-reto" }] }));
+    assert.equal(ok(await P.alunoA.from("series_feitas").select("id")).length, 1);
+  });
+  test("mensalidade conta os meses em aberto e some quando paga", async () => {
+    const conta = async () => ok(await P.donoA.rpc("mensalidades", { p_academia: A.id }))[0];
+    const antes = await conta();
+    assert.equal(antes.primeiro_aberto, "2026-02-01");
+    ok(await P.donoA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-02-01", valor_centavos: 9000 }));
+    const depois = await conta();
+    assert.equal(depois.primeiro_aberto, "2026-03-01");
+    assert.equal(Number(depois.abertos), Number(antes.abertos) - 1);
+    assert.equal(Number(ok(await P.donoA.rpc("recebido_no_mes", { p_academia: A.id }))), 18000);
   });
 });
 
@@ -142,6 +244,7 @@ describe("o que deve funcionar funciona", () => {
     ok(await P.sistema.from("academias").update({ situacao: "bloqueada" }).eq("id", B.id).select().single());
     try {
       assert.deepEqual(await membrosVistos("donoB"), lista("donoB"));
+      for (const quem of ["donoB", "profB", "alunoB"]) for (const t of TABELAS) assert.deepEqual(ok(await P[quem].from(t).select("*")), [], `${quem} ${t}`);
       assert.deepEqual(ok(await P.donoB.from("membros").update({ nome: "X" }).eq("id", M.alunoB.id).select()), []);
       assert.equal(ok(await admin.from("membros").select("id").eq("academia_id", B.id)).length, 3);
     } finally { ok(await P.sistema.from("academias").update({ situacao: "ativa" }).eq("id", B.id).select().single()); }
@@ -153,7 +256,7 @@ test("o texto continua legível com qualquer cor escolhida", () => {
   const cor = () => "#" + randomBytes(3).toString("hex");
   for (let i = 0; i < 3000; i++) {
     const c = { cor_fundo: cor(), cor_painel: cor(), cor_texto: cor(), cor_destaque: cor() }, v = variaveis(c);
-    for (const [t, f] of [["--texto", "--fundo"], ["--suave", "--fundo"], ["--texto-painel", "--painel"], ["--suave-painel", "--painel"], ["--no-destaque", "--destaque"]])
+    for (const [t, f] of [["--texto", "--fundo"], ["--suave", "--fundo"], ["--texto-painel", "--painel"], ["--suave-painel", "--painel"], ["--no-destaque", "--destaque"], ["--destaque-painel", "--painel"]])
       assert.ok(contraste(v[t], v[f]) >= 4.5, `${t} em ${f}: ${JSON.stringify(c)}`);
   }
 });

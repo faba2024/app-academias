@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Os logos de exemplo são lidos do disco para virar ícone.
+  outputFileTracingIncludes: { "/marca/[slug]/icone": ["./public/logos/*"] },
   async headers() {
     return [{
       // A pasta do 4D leva um código do conteúdo, então o celular pode guardar para sempre.

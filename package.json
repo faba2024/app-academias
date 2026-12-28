@@ -18,19 +18,23 @@
     "teste": "node --env-file=.env.local --test --test-reporter=spec testes/separacao.test.mjs"
   },
   "dependencies": {
+    "@fontsource/archivo": "6.0.1",
     "@fontsource/barlow": "6.0.1",
     "@fontsource/barlow-condensed": "6.0.1",
     "@fontsource/nunito": "6.0.1",
+    "@fontsource/rubik": "6.0.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "next": "16.5.3",
     "pg": "8.23.1",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "supabase": "3.8.0",

@@ -4,18 +4,19 @@ import { notFound, redirect } from "next/navigation";
 import { supabase } from "./supabase";
 import type { CoresAcademia } from "./cores";
 
+export type Fonte = "barlow" | "nunito" | "archivo" | "rubik";
 export type Papel = "dono" | "professor" | "aluno";
 export type Academia = CoresAcademia & {
   id: string; nome: string; slug: string; logo_url: string | null;
-  fonte: "barlow" | "nunito"; cantos: number; situacao: "ativa" | "bloqueada";
+  fonte: Fonte; cantos: number; situacao: "ativa" | "bloqueada";
 };
-export type Membro = { id: string; academia_id: string; usuario_id: string; nome: string; papel: Papel; ativo: boolean };
+export type Membro = { id: string; academia_id: string; usuario_id: string; nome: string; papel: Papel; ativo: boolean; criado_em: string };
 
 const ACADEMIA = "id,nome,slug,logo_url,cor_fundo,cor_painel,cor_texto,cor_destaque,fonte,cantos,situacao";
-const MEMBRO = "id,academia_id,usuario_id,nome,papel,ativo";
+const MEMBRO = "id,academia_id,usuario_id,nome,papel,ativo,criado_em";
 
 // Erro de banco vira tela de erro, nunca uma lista vazia que parece verdade.
-function certo<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
+export function certo<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
   if (error) throw new Error(`Falha ao ler o banco: ${error.message}`);
   return data as T;
 }
@@ -28,13 +29,15 @@ export const eu = cache(async () => {
     if (error.name !== "AuthSessionMissingError") throw new Error("Falha ao conferir o login.");
   }
   if (!data.user) redirect("/entrar");
+  // Senha dada no balcão só serve para o primeiro acesso.
+  if (data.user.app_metadata.senha_provisoria) redirect("/senha");
   const id = data.user.id;
   const [sistema, vinculos] = await Promise.all([
     sb.from("donos_sistema").select("usuario_id").eq("usuario_id", id),
     sb.from("membros").select(`${MEMBRO},academias(${ACADEMIA})`).eq("usuario_id", id).order("criado_em"),
   ]);
   return {
-    id,
+    id, email: data.user.email ?? "",
     donoSistema: certo(sistema).length > 0,
     vinculos: certo(vinculos) as unknown as (Membro & { academias: Academia })[],
   };
@@ -44,7 +47,14 @@ export const eu = cache(async () => {
 export async function minhaAcademia(slug: string) {
   const vinculo = (await eu()).vinculos.find((v) => v.academias.slug === slug);
   if (!vinculo) notFound();
-  return { academia: vinculo.academias, papel: vinculo.papel, nome: vinculo.nome };
+  return { academia: vinculo.academias, papel: vinculo.papel, nome: vinculo.nome, membro: vinculo.id };
+}
+/** Igual, mas exige academia liberada e um dos papéis. Toda tela e toda ação começa por aqui. */
+export async function acesso(slug: string, ...papeis: Papel[]) {
+  const a = await minhaAcademia(slug);
+  if (a.academia.situacao === "bloqueada") redirect(`/a/${slug}`);
+  if (papeis.length && !papeis.includes(a.papel)) notFound();
+  return { ...a, sb: await supabase() };
 }
 
 /** Membros da academia que o banco deixa a pessoa logada ver. */
@@ -52,13 +62,73 @@ export async function membrosDa(academiaId: string) {
   const sb = await supabase();
   return certo(await sb.from("membros").select(MEMBRO).eq("academia_id", academiaId).order("nome")) as Membro[];
 }
+export async function alunoDa(academiaId: string, id: string) {
+  if (!UUID.test(id)) notFound();
+  const sb = await supabase();
+  const aluno = certo(await sb.from("membros").select(MEMBRO).eq("academia_id", academiaId).eq("id", id).eq("papel", "aluno").maybeSingle()) as Membro | null;
+  return aluno ?? notFound();
+}
+export const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+export type Item = { id: string; exercicio: string; ordem: number; series: number; reps: string; carga: number | null; descanso: number; nota: string };
+export type Treino = { id: string; aluno_id: string; nome: string; montado_por: string; criado_em: string; itens: Item[] };
+const TREINO = "id,aluno_id,nome,montado_por,criado_em,itens:treino_itens(id,exercicio,ordem,series,reps,carga,descanso,nota)";
+export async function treinosDo(alunoId: string) {
+  const sb = await supabase();
+  return certo(await sb.from("treinos").select(TREINO).eq("aluno_id", alunoId).eq("ativo", true).order("criado_em").order("ordem", { referencedTable: "treino_itens" })) as Treino[];
+}
+export async function treinosRecentes(academiaId: string) {
+  const sb = await supabase();
+  return certo(await sb.from("treinos").select(TREINO).eq("academia_id", academiaId).eq("ativo", true).order("criado_em", { ascending: false }).limit(40)
+    .order("ordem", { referencedTable: "treino_itens" })) as Treino[];
+}
+
+export type Ponto = { exercicio: string; dia: string; carga: number | null; series: number };
+export async function evolucaoDo(alunoId: string) {
+  const sb = await supabase();
+  return certo(await sb.rpc("evolucao", { p_aluno: alunoId })) as Ponto[];
+}
+export async function ultimosTreinos(academiaId: string) {
+  const sb = await supabase();
+  return new Map((certo(await sb.rpc("ultimos_treinos", { p_academia: academiaId })) as { aluno_id: string; dia: string }[]).map((l) => [l.aluno_id, l.dia]));
+}
+
+export type Mensalidade = { aluno_id: string; valor_centavos: number; abertos: number; vencido_desde: string | null; primeiro_aberto: string | null; pago_no_mes: boolean };
+export type Ficha = { aluno_id: string; telefone: string | null; valor_centavos: number | null; dia_vencimento: number; inicio: string };
+export type Pagamento = { id: string; referencia: string; valor_centavos: number; pago_em: string };
+/** Para o aluno, o banco devolve só a mensalidade dele. */
+export async function mensalidadesDa(academiaId: string) {
+  const sb = await supabase();
+  return new Map((certo(await sb.rpc("mensalidades", { p_academia: academiaId })) as Mensalidade[]).map((m) => [m.aluno_id, m]));
+}
+export async function fichasDa(academiaId: string) {
+  const sb = await supabase();
+  return new Map((certo(await sb.from("fichas").select("aluno_id,telefone,valor_centavos,dia_vencimento,inicio").eq("academia_id", academiaId)) as Ficha[]).map((f) => [f.aluno_id, f]));
+}
+export async function pagamentosDo(alunoId: string) {
+  const sb = await supabase();
+  return certo(await sb.from("pagamentos").select("id,referencia,valor_centavos,pago_em").eq("aluno_id", alunoId).order("referencia", { ascending: false }).limit(12)) as Pagamento[];
+}
 
 /** Só devolve tudo para o dono do sistema; quem decide é o banco. */
 export async function todasAcademias() {
+  if (!(await eu()).donoSistema) notFound();
   const sb = await supabase();
-  const [academias, donos] = await Promise.all([
+  const [academias, donos, resumo] = await Promise.all([
     sb.from("academias").select(ACADEMIA).order("nome"),
     sb.from("membros").select(MEMBRO).eq("papel", "dono").order("nome"),
+    sb.rpc("resumo_academias"),
   ]);
-  return { academias: certo(academias) as Academia[], donos: certo(donos) as Membro[] };
+  const contas = certo(resumo) as { academia_id: string; alunos: number; professores: number }[];
+  return {
+    academias: certo(academias) as Academia[], donos: certo(donos) as Membro[],
+    contas: new Map(contas.map((c) => [c.academia_id, c])),
+  };
 }
+
+export type Marca = Omit<Academia, "id" | "situacao">;
+/** Nome, logo e cores que a tela de entrada mostra antes do login. */
+export const marcaDe = cache(async (slug: string) => {
+  const sb = await supabase();
+  return (certo(await sb.rpc("marca_publica", { p_slug: slug })) as Marca[])[0] ?? null;
+});

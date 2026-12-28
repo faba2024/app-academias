@@ -5,7 +5,7 @@ const ESCURO = "#16130F", CLARO = "#FFFFFF", MINIMO = 4.5;
 
 const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 const hex = (c: RGB) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
-const mistura = (a: string, b: string, t: number) => {
+export const mistura = (a: string, b: string, t: number) => {
   const x = rgb(a), y = rgb(b);
   return hex(x.map((v, i) => v + (y[i] - v) * t) as RGB);
 };
@@ -42,8 +42,19 @@ export function variaveis(c: CoresAcademia) {
     "--texto-painel": textoPainel,
     "--suave-painel": suave(textoPainel, c.cor_painel),
     "--linha": mistura(c.cor_painel, textoPainel, 0.18),
+    "--foto": mistura(c.cor_painel, textoPainel, luz(c.cor_painel) < 0.2 ? 0.2 : 0.07),
     "--destaque": c.cor_destaque,
+    "--destaque-painel": legivel(c.cor_destaque, c.cor_painel),
     "--no-destaque": legivel(c.cor_texto, c.cor_destaque),
     colorScheme: luz(c.cor_fundo) < 0.2 ? "dark" : "light",
+  };
+}
+
+/** Sugere fundo, painel e texto a partir da cor principal, em versão escura ou clara. */
+export function paleta(destaque: string, escuro: boolean): CoresAcademia {
+  const base = escuro ? ["#141414", "#222222", "#F8F8F8"] : ["#F4F4F4", "#FFFFFF", "#151515"];
+  return {
+    cor_fundo: mistura(base[0], destaque, escuro ? 0.05 : 0.06), cor_painel: escuro ? mistura(base[1], destaque, 0.06) : base[1],
+    cor_texto: mistura(base[2], destaque, escuro ? 0.03 : 0.12), cor_destaque: destaque.toUpperCase(),
   };
 }

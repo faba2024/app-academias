@@ -1,0 +1,69 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { eu, UUID } from "@/lib/dados";
+import { admin, criarLogin, renovarSenha } from "@/lib/admin";
+import { supabase } from "@/lib/supabase";
+import type { Retorno } from "@/app/pecas";
+
+const TENTE = "Não foi possível salvar. Confira a internet e tente de novo.";
+const falha = (onde: string, e: { code?: string; message: string }) => { console.error(`Falha em ${onde}:`, e.code, e.message); return { erro: TENTE }; };
+const texto = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
+async function sistema() { if (!(await eu()).donoSistema) notFound(); return supabase(); }
+async function endereco(slug: string) { const h = await headers(); return `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/a/${slug}`; }
+
+export async function salvarAcademia(id: string | null, _: Retorno, d: FormData): Promise<Retorno> {
+  const sb = await sistema(), nome = texto(d, "nome"), logo = texto(d, "logo"), cantos = Number(texto(d, "cantos"));
+  if (nome.length < 2 || nome.length > 60) return { erro: "Escreva o nome da academia." };
+  const cores = Object.fromEntries(["cor_fundo", "cor_painel", "cor_texto", "cor_destaque"].map((k) => [k, texto(d, k)]));
+  if (Object.values(cores).some((c) => !/^#[0-9a-f]{6}$/i.test(c)) || !["barlow", "nunito", "archivo", "rubik"].includes(texto(d, "fonte")) || !Number.isInteger(cantos)) return { erro: TENTE };
+  if (logo && (!/^iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(logo) || logo.length > 400000)) return { erro: "O logo ficou pesado demais. Use uma imagem mais simples." };
+  const valores = { nome, ...cores, fonte: texto(d, "fonte"), cantos };
+  let slug = texto(d, "slug").toLowerCase(), alvo = id;
+  if (id) {
+    const r = await sb.from("academias").update(valores).eq("id", id).select("slug").single();
+    if (r.error) return falha("salvar academia", r.error);
+    slug = r.data.slug;
+  } else {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 40) return { erro: "No endereço, use só letras sem acento, números e hífen." };
+    const r = await sb.from("academias").insert({ ...valores, slug }).select("id").single();
+    if (r.error) return r.error.code === "23505" ? { erro: "Já existe uma academia com esse endereço. Escolha outro." } : falha("criar academia", r.error);
+    alvo = r.data.id;
+  }
+  if (logo) {
+    const r = await sb.from("logos").upsert({ academia_id: alvo, png: logo, mudou_em: new Date().toISOString() });
+    const u = r.error ? r : await sb.from("academias").update({ logo_url: `/marca/${slug}/logo?v=${Date.now()}` }).eq("id", alvo!);
+    if (u.error) { falha("salvar logo", u.error); if (id) return { erro: "Os dados foram salvos, mas o logo não. Tente enviar o logo de novo." }; }
+  }
+  revalidatePath("/", "layout");
+  if (!id) redirect(`/sistema/${slug}`);
+  return { ok: "Academia salva." };
+}
+export async function mudarSituacao(id: string, situacao: "ativa" | "bloqueada", _: Retorno): Promise<Retorno> {
+  const sb = await sistema();
+  const { error } = await sb.from("academias").update({ situacao }).eq("id", id).select("id").single();
+  if (error) return falha("mudar situação", error);
+  revalidatePath("/", "layout");
+  return { ok: "Salvo" };
+}
+export async function criarDono(id: string, slug: string, _: Retorno, d: FormData): Promise<Retorno> {
+  const sb = await sistema(), nome = texto(d, "nome"), email = texto(d, "email").toLowerCase();
+  if (!UUID.test(id)) return { erro: TENTE };
+  if (nome.length < 2 || nome.length > 80) return { erro: "Escreva o nome do dono." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "Confira o e-mail." };
+  const login = await criarLogin(email);
+  if (login.erro !== undefined) return { erro: login.erro };
+  const { error } = await sb.from("membros").insert({ academia_id: id, usuario_id: login.id, nome, papel: "dono" });
+  if (error) { await admin().auth.admin.deleteUser(login.id); return falha("criar dono", error); }
+  revalidatePath("/sistema", "layout");
+  return { acesso: { nome, email, senha: login.senha, endereco: await endereco(slug) } };
+}
+export async function novaSenhaDono(membro: string, slug: string, _: Retorno): Promise<Retorno> {
+  const sb = await sistema();
+  const m = await sb.from("membros").select("nome,usuario_id").eq("id", membro).eq("papel", "dono").maybeSingle();
+  if (m.error) return falha("ler dono", m.error);
+  if (!m.data) return { erro: TENTE };
+  const r = await renovarSenha(m.data.usuario_id);
+  return r.erro !== undefined ? { erro: r.erro } : { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await endereco(slug) } };
+}

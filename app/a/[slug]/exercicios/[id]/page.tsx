@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { minhaAcademia } from "@/lib/dados";
+import { acesso } from "@/lib/dados";
 import { APROVACOES, EXERCICIOS, PASTA_4D } from "@/lib/exercicios";
 import { Moldura } from "@/app/moldura";
-import { Pausada } from "@/app/pausada";
+import { Foto } from "@/app/foto";
+import { ChamarProfessor } from "@/app/chamados";
 import { Instrutor } from "./instrutor";
 
 type Props = { params: Promise<{ slug: string; id: string }> };
@@ -16,15 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PaginaExercicio({ params }: Props) {
   const { slug, id } = await params;
-  const { academia, papel } = await minhaAcademia(slug);
-  if (academia.situacao === "bloqueada") return <Pausada academia={academia} papel={papel} />;
+  const { academia, papel } = await acesso(slug);
   const exercicio = acha(id);
   if (!exercicio) notFound();
   const base = `/a/${academia.slug}/exercicios`, aprovacao = APROVACOES[id];
   const [series, reps, descanso] = exercicio.dose;
   const outros = EXERCICIOS.filter((e) => e.grupo === exercicio.grupo && e.id !== id);
   return (
-    <Moldura academia={academia} largo>
+    <Moldura academia={academia} papel={papel} largo>
       <Link className="voltar" href={base}>Todos os exercícios</Link>
       <Instrutor key={id} exercicio={exercicio} pasta={PASTA_4D} destaque={academia.cor_destaque}>
         <div className="abre">
@@ -46,9 +46,10 @@ export default async function PaginaExercicio({ params }: Props) {
           : "Este exercício ainda não foi revisado por um profissional de educação física."}
         {" "}Se sentir dor, pare e fale com o professor.
       </p>
-      <section className="painel">
+      {papel === "aluno" && <ChamarProfessor slug={slug} exercicio={id} />}
+      <section>
         <h2>Mais em {exercicio.grupo.toLowerCase()}</h2>
-        <ul className="lista">{outros.map((e) => <li key={e.id}><Link href={`${base}/${e.id}`} prefetch={false}>{e.nome}</Link></li>)}</ul>
+        <ul className="vitrine">{outros.map((e) => <li key={e.id}><Link href={`${base}/${e.id}`} prefetch={false}><Foto id={e.id} tam={132} /><span>{e.nome}</span></Link></li>)}</ul>
       </section>
     </Moldura>
   );

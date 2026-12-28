@@ -1,24 +1,43 @@
+import type { Metadata } from "next";
 import { configurado } from "@/lib/ambiente";
 import { destinoSeguro } from "@/lib/destino";
+import { marcaDe } from "@/lib/dados";
+import { Instalavel } from "../instalavel";
+import { tema } from "../tema";
 import { Formulario } from "./formulario";
 
 export const dynamic = "force-dynamic";
+type Props = { searchParams: Promise<{ volta?: string | string[] }> };
+const le = async ({ searchParams }: Props) => {
+  const volta = destinoSeguro((await searchParams).volta), slug = volta?.split("/")[2];
+  return { volta, marca: slug && configurado() ? await marcaDe(slug) : null };
+};
+export async function generateMetadata(p: Props): Promise<Metadata> {
+  const { marca } = await le(p);
+  return { title: marca ? `Entrar | ${marca.nome}` : "Entrar" };
+}
 
-export default async function Entrar({ searchParams }: { searchParams: Promise<{ volta?: string | string[] }> }) {
-  const volta = destinoSeguro((await searchParams).volta);
+export default async function Entrar(p: Props) {
+  const { volta, marca } = await le(p);
   return (
-    <div className="tela">
-      <main className="miolo entrada">
+    <div className="tela porta" style={marca ? tema(marca) : undefined}>
+      {marca && <Instalavel marca={marca} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="porta-foto"><img src="/fotos/remada-curvada-g.webp" alt="" width={900} height={900} /></div>
+      <main className="porta-lado">
         <div className="abre">
-          <h1>Entrar</h1>
-          <p className="suave">Use o e-mail e a senha que a academia passou para você.</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {marca?.logo_url && <img className="porta-logo" src={marca.logo_url} alt="" />}
+          <h1>{marca?.nome ?? "App para academias"}</h1>
+          <p className="suave">Entre com o e-mail e a senha que a recepção passou para você.</p>
         </div>
         {configurado() ? <Formulario volta={volta} /> : (
-          <div className="painel" role="alert">
+          <div role="alert">
             <h2>Falta configurar</h2>
             <p>Preencha SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY no arquivo .env.local e ligue o app de novo.</p>
           </div>
         )}
+        <p className="suave nota">Esqueceu a senha? Peça uma nova na recepção.</p>
       </main>
     </div>
   );
