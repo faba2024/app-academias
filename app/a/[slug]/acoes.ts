@@ -81,18 +81,6 @@ export async function apagarMedidas(slug: string): Promise<Retorno> {
 }
 
 /* ---------- professor e dono ---------- */
-export async function responderCadastro(slug: string, aluno: string, aceita: boolean, _: Retorno): Promise<Retorno> {
-  const { sb } = await acesso(slug, "professor", "dono");
-  const { data, error } = await sb.rpc("responder_cadastro", { p_aluno: aluno, p_aceita: aceita });
-  // 42501: outra pessoa da equipe já respondeu este pedido. A lista se atualiza.
-  if (error && error.code !== "42501") return falha("responder cadastro", error);
-  if (!error && !aceita) {
-    const r = await admin().auth.admin.deleteUser(data as string);
-    if (r.error) console.error("Falha ao apagar login recusado:", r.error.code);
-  }
-  atualiza(slug);
-  return { ok: "Respondido" };
-}
 export async function atender(slug: string, id: string): Promise<Retorno> {
   const { academia, sb } = await acesso(slug, "professor", "dono");
   const { error } = await sb.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("id", id).eq("academia_id", academia.id);

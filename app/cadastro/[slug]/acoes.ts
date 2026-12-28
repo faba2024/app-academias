@@ -13,7 +13,7 @@ const facil = (senha: string, nome: string, nascimento: string) => {
   return new Set(s).size < 4 || "01234567890 abcdefghijklmnopqrstuvwxyz qwertyuiop".includes(s) || nomeDeLogin(nome).split(".").some((p) => p.length > 3 && s.replace(/[^a-z]/g, "") === p) || [d + m + a, a + m + d].includes(s.replace(/\D/g, ""));
 };
 
-/** Aberto ao público: cria o login e um pedido. A pessoa não vê nada até a academia liberar. */
+/** Aberto ao público: cria o login e o aluno, que já entra no app. O dono tira o acesso na página do aluno. */
 export async function criarCadastro(slug: string, _: Retorno, d: FormData): Promise<Retorno> {
   const nome = String(d.get("nome") ?? "").trim().replace(/\s+/g, " "), nascimento = String(d.get("nascimento") ?? ""), senha = String(d.get("senha") ?? "");
   if (nome.length > 60 || !/^[\p{L}\p{M}'’. -]+$/u.test(nome) || nomeDeLogin(nome).split(".").length < 2) return { erro: "Escreva seu nome e sobrenome." };
@@ -26,10 +26,10 @@ export async function criarCadastro(slug: string, _: Retorno, d: FormData): Prom
   const a = await sb.from("academias").select("id").eq("slug", slug).eq("situacao", "ativa").maybeSingle();
   if (a.error) return falha("academia", a.error);
   if (!a.data) return { erro: "O cadastro desta academia está pausado. Fale com a recepção." };
-  // Limite por academia: impede que alguém encha a lista de pedidos falsos.
-  const recentes = await sb.from("cadastros").select("aluno_id", { count: "exact", head: true }).eq("academia_id", a.data.id).is("liberado_em", null).gte("criado_em", new Date(Date.now() - 864e5).toISOString());
+  // Limite por academia: impede que alguém encha a academia de contas falsas.
+  const recentes = await sb.from("cadastros").select("aluno_id", { count: "exact", head: true }).eq("academia_id", a.data.id).gte("criado_em", new Date(Date.now() - 864e5).toISOString());
   if (recentes.error) return falha("limite", recentes.error);
-  if ((recentes.count ?? 0) >= POR_DIA) return { erro: "Muitos cadastros esperando agora. Peça para a recepção fazer o seu." };
+  if ((recentes.count ?? 0) >= POR_DIA) return { erro: "Muitos cadastros feitos hoje. Peça para a recepção fazer o seu." };
 
   const email = emailDoNome(nome, slug), login = await sb.auth.admin.createUser({ email, password: senha, email_confirm: true });
   if (login.error) {
@@ -38,7 +38,7 @@ export async function criarCadastro(slug: string, _: Retorno, d: FormData): Prom
     return falha("login", login.error);
   }
   const usuario_id = login.data.user.id;
-  const m = await sb.from("membros").insert({ academia_id: a.data.id, usuario_id, nome, papel: "aluno", ativo: false }).select("id").single();
+  const m = await sb.from("membros").insert({ academia_id: a.data.id, usuario_id, nome, papel: "aluno" }).select("id").single();
   const c = m.error ? m : await sb.from("cadastros").insert({ aluno_id: m.data.id, academia_id: a.data.id, nascimento });
   if (c.error) {
     if (m.data) await sb.from("membros").delete().eq("id", m.data.id);
@@ -46,5 +46,5 @@ export async function criarCadastro(slug: string, _: Retorno, d: FormData): Prom
     return falha("gravar", c.error);
   }
   const { error } = await (await supabase()).auth.signInWithPassword({ email, password: senha });
-  redirect(error ? `/entrar?volta=${encodeURIComponent(`/a/${slug}`)}` : "/espera");
+  redirect(error ? `/entrar?volta=${encodeURIComponent(`/a/${slug}`)}` : `/a/${slug}/medidas?inicio=1`);
 }

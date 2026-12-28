@@ -29,7 +29,7 @@ export default async function Cadastro({ params }: Props) {
           <label className="campo">Nome e sobrenome<input name="nome" required maxLength={60} autoComplete="name" autoCapitalize="words" /></label>
           <label className="campo">Data de nascimento<input name="nascimento" type="date" required min="1900-01-01" max={hoje()} autoComplete="bday" /></label>
           <label className="campo">Senha<input name="senha" type="password" required minLength={8} maxLength={72} autoComplete="new-password" /><small className="suave">8 letras ou números, no mínimo.</small></label>
-          <p className="suave nota">A equipe da academia vê seu nome e sua data de nascimento para liberar o acesso.</p>
+          <p className="suave nota">A equipe da academia vê seu nome e sua data de nascimento.</p>
         </Formulario>
         <Link className="botao simples largo-todo" href={`/a/${m.slug}`} prefetch={false}>Já tenho cadastro</Link>
       </main>

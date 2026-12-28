@@ -191,23 +191,10 @@ describe("cada papel mexe só no que é dele", () => {
     try { recusado(await P.alunoA2.from("medidas").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, peso: 60 }).select()); }
     finally { ok(await admin.from("cadastros").delete().eq("aluno_id", M.alunoA2.id)); }
   });
-  test("quem se cadastra não vê nada até a própria academia liberar", async () => {
-    const pede = async () => { const m = ok(await admin.from("membros").insert({ academia_id: B.id, usuario_id: P.solto.uid, nome: "Pedido", papel: "aluno", ativo: false }).select().single()); ok(await admin.from("cadastros").insert({ aluno_id: m.id, academia_id: B.id, nascimento: "1995-01-01" })); return m.id; };
-    let id = await pede();
-    try {
-      assert.deepEqual(ok(await P.solto.rpc("minha_espera")), [{ slug: B.slug, nome: B.nome }]);
-      for (const t of ["academias", "membros", ...TABELAS]) assert.deepEqual(ok(await P.solto.from(t).select("*")), [], t);
-      for (const quem of ["solto", "donoA", "profA", "alunoB", "sistema"]) for (const p_aceita of [true, false]) assert.equal((await P[quem].rpc("responder_cadastro", { p_aluno: id, p_aceita })).error?.code, "42501", quem);
-      assert.equal((await P.solto.from("medidas").insert({ academia_id: B.id, aluno_id: id, peso: 70 })).error?.code, "42501");
-      ok(await P.profB.rpc("responder_cadastro", { p_aluno: id, p_aceita: true }));
-      assert.equal(ok(await P.solto.from("membros").select("id")).length, 1);
-      // Depois de liberado, ninguém apaga o aluno por este caminho.
-      assert.equal((await P.donoB.rpc("responder_cadastro", { p_aluno: id, p_aceita: false })).error?.code, "42501");
-      ok(await admin.from("membros").delete().eq("id", id));
-      id = await pede();
-      assert.equal(ok(await P.donoB.rpc("responder_cadastro", { p_aluno: id, p_aceita: false })), P.solto.uid);
-      assert.deepEqual(ok(await admin.from("membros").select("id").eq("id", id)), []);
-    } finally { ok(await admin.from("membros").delete().eq("id", id)); }
+  test("só o servidor cadastra pelo link: ninguém se coloca em uma academia nem muda o próprio nascimento", async () => {
+    for (const quem of ["solto", "alunoA"]) recusado(await P[quem].from("membros").insert({ academia_id: B.id, usuario_id: P[quem].uid, nome: "Entrei", papel: "aluno" }).select());
+    recusado(await P.alunoA2.from("cadastros").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, nascimento: "1990-01-01" }).select());
+    recusado(await P.alunoA.from("cadastros").update({ nascimento: "1980-01-01" }).eq("aluno_id", T.A.aluno).select());
   });
   test("histórico soma séries e quilos do dia", async () => {
     const [s] = ok(await P.alunoA.rpc("sessoes", { p_aluno: T.A.aluno }));
@@ -234,7 +221,7 @@ describe("cada papel mexe só no que é dele", () => {
   test("visitante vê só a marca da academia, pelas funções liberadas", async () => {
     const v = novo(), m = ok(await v.rpc("marca_publica", { p_slug: A.slug }));
     assert.deepEqual(Object.keys(m[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
-    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["movimento", { p_academia: A.id }], ["treinos_de_hoje", { p_academia: A.id }], ["recebido_por_mes", { p_academia: A.id }], ["resumo_academias", {}], ["minha_espera", {}], ["responder_cadastro", { p_aluno: T.A.aluno, p_aceita: true }], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
+    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["movimento", { p_academia: A.id }], ["treinos_de_hoje", { p_academia: A.id }], ["recebido_por_mes", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
       assert.equal((await v.rpc(f, a)).error?.code, "42501", f);
   });
   test("editar o treino guarda o histórico do aluno", async () => {

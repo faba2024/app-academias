@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 // Chave secreta: passa por cima das regras do banco. Use só para criar login e senha,
 // e só depois de conferir, com o login da pessoa, que ela pode fazer isso. Nunca vai para o navegador.
-// Exceção: app/cadastro, aberto ao público, que só cria um pedido sem acesso a nada.
+// Exceção: app/cadastro, aberto ao público, que só cria aluno na academia do link.
 export function admin() {
   const url = process.env.SUPABASE_URL, chave = process.env.SUPABASE_SECRET_KEY;
   if (!url || !chave) throw new Error("Falta preencher SUPABASE_SECRET_KEY no servidor.");

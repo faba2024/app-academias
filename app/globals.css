@@ -352,8 +352,6 @@ details[open] > summary { margin-bottom: 10px; }
 .largo-todo { width: 100%; margin-top: 12px; }
 .aceite { display: flex !important; gap: 12px; align-items: flex-start; min-height: 44px; font-weight: 400; }
 .aceite input { width: 26px; height: 26px; flex: none; accent-color: var(--destaque); }
-.pedidos > li { display: grid; gap: 12px; padding: 14px 0; }
-.pedidos small { display: block; }
 .passos { list-style: decimal; margin: 10px 0 0; padding-left: 26px; display: grid; gap: 8px; }
 .qr svg { display: block; width: 100%; height: auto; }
 .cartoes p, .cartoes small { font-size: 15px; }

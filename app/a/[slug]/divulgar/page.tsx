@@ -9,7 +9,7 @@ export default async function Divulgar({ params }: { params: Promise<{ slug: str
   const { academia, papel } = await acesso((await params).slug, "professor", "dono");
   return (
     <Moldura academia={academia} papel={papel} largo>
-      <div className="abre some-no-papel"><h1>App dos alunos</h1><p className="suave">Mande o link no grupo da academia ou imprima o cartaz e cole na recepção. O aluno cria o próprio cadastro, e o pedido aparece no seu <Link href={`/a/${academia.slug}`}>Início</Link> para liberar.</p></div>
+      <div className="abre some-no-papel"><h1>App dos alunos</h1><p className="suave">Mande o link no grupo da academia ou imprima o cartaz e cole na recepção. O aluno cria o próprio cadastro e já entra. Ele aparece em <Link href={`/a/${academia.slug}/alunos`}>Alunos</Link>, esperando o treino.</p></div>
       <Divulga slug={academia.slug} nome={academia.nome} />
     </Moldura>
   );

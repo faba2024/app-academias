@@ -47,7 +47,7 @@ export const eu = cache(async () => {
 /** Academia do endereço, se a pessoa logada participa. Mesma resposta para academia de outra pessoa e academia que não existe. */
 export async function minhaAcademia(slug: string) {
   const vinculo = (await eu()).vinculos.find((v) => v.academias.slug === slug);
-  if (!vinculo) { if ((await minhaEspera()).some((e) => e.slug === slug)) redirect("/espera"); notFound(); }
+  if (!vinculo) notFound();
   return { academia: vinculo.academias, papel: vinculo.papel, nome: vinculo.nome, membro: vinculo.id };
 }
 /** Igual, mas exige academia liberada e um dos papéis. Toda tela e toda ação começa por aqui. */
@@ -169,13 +169,6 @@ export async function comTreino(academiaId: string) {
   return new Set((certo(await sb.from("treinos").select("aluno_id").eq("academia_id", academiaId).eq("ativo", true)) as { aluno_id: string }[]).map((t) => t.aluno_id));
 }
 
-export type Pedido = { aluno_id: string; nascimento: string; criado_em: string; nome: string };
-/** Alunos que se cadastraram sozinhos e esperam a academia liberar. */
-export async function pedidosDa(academiaId: string) {
-  const sb = await supabase();
-  const linhas = certo(await sb.from("cadastros").select("aluno_id,nascimento,criado_em,membros!inner(nome,ativo)").eq("academia_id", academiaId).is("liberado_em", null).eq("membros.ativo", false).order("criado_em")) as unknown as (Omit<Pedido, "nome"> & { membros: { nome: string } })[];
-  return linhas.map(({ membros, ...p }) => ({ ...p, nome: membros.nome })) as Pedido[];
-}
 export async function nascimentoDo(alunoId: string) {
   const sb = await supabase();
   return (certo(await sb.from("cadastros").select("nascimento").eq("aluno_id", alunoId).maybeSingle()) as { nascimento: string } | null)?.nascimento ?? null;
@@ -186,5 +179,3 @@ export async function medidasDo(alunoId: string) {
   const sb = await supabase();
   return (certo(await sb.from("medidas").select("dia,peso,altura").eq("aluno_id", alunoId).order("dia", { ascending: false }).limit(200)) as Medida[]).map((m) => ({ ...m, peso: Number(m.peso) })).reverse();
 }
-/** Academias em que a pessoa logada ainda espera a liberação. */
-export const minhaEspera = cache(async () => certo(await (await supabase()).rpc("minha_espera")) as { slug: string; nome: string }[]);
