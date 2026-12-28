@@ -9,7 +9,11 @@ export async function proxy(pedido: NextRequest) {
   const paraEntrada = () => {
     const destino = new URL("/entrar", pedido.url), volta = destinoSeguro(pedido.nextUrl.pathname);
     if (volta) destino.searchParams.set("volta", volta);
-    if (volta && pedido.nextUrl.searchParams.has("equipe")) destino.searchParams.set("equipe", "1");
+    if (volta && pedido.nextUrl.searchParams.has("equipe")) {
+      destino.searchParams.set("equipe", "1");
+      const c = pedido.nextUrl.searchParams.get("c");
+      if (c) destino.searchParams.set("c", c);
+    }
     return NextResponse.redirect(destino);
   };
   if (!configurado()) return naEntrada ? NextResponse.next() : paraEntrada();

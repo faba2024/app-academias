@@ -15,7 +15,7 @@ const novo = () => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, opcoes);
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 const marca = `teste-${randomBytes(4).toString("hex")}`, senha = randomBytes(18).toString("base64url");
 
-const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos", "cadastros", "medidas"];
+const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos", "cadastros", "medidas", "convites"];
 const usuarios = [], P = {}, M = {}, T = {};
 let A, B;
 const ids = (linhas) => linhas.map((l) => l.id).sort();
@@ -196,6 +196,15 @@ describe("cada papel mexe só no que é dele", () => {
     recusado(await P.alunoA2.from("cadastros").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, nascimento: "1990-01-01" }).select());
     recusado(await P.alunoA.from("cadastros").update({ nascimento: "1980-01-01" }).eq("aluno_id", T.A.aluno).select());
   });
+  test("só o dono vê e troca o convite da equipe da própria academia", async () => {
+    for (const quem of ["profA", "alunoA", "solto"]) assert.deepEqual(ok(await P[quem].from("convites").select("*")), [], quem);
+    const antes = ok(await P.donoA.from("convites").select("*"));
+    assert.deepEqual(antes.map((c) => c.academia_id), [A.id]);
+    for (const quem of ["donoB", "profA", "alunoA", "solto"]) assert.equal((await P[quem].rpc("trocar_convite", { p_academia: A.id })).error?.code, "42501", quem);
+    recusado(await P.donoA.from("convites").update({ codigo: "0".repeat(20) }).eq("academia_id", A.id).select());
+    ok(await P.donoA.rpc("trocar_convite", { p_academia: A.id }));
+    assert.notEqual(ok(await P.donoA.from("convites").select("codigo").single()).codigo, antes[0].codigo);
+  });
   test("histórico soma séries e quilos do dia", async () => {
     const [s] = ok(await P.alunoA.rpc("sessoes", { p_aluno: T.A.aluno }));
     assert.deepEqual([Number(s.series), Number(s.quilos), s.treino_id], [1, 960, T.A.treino]);
@@ -214,7 +223,7 @@ describe("cada papel mexe só no que é dele", () => {
     assert.equal((await P.alunoA.from("series_feitas").insert(serie(T.A, { numero: 3, dia: "2026-01-01" }))).error?.code, "42501");
   });
   test("dono do sistema não vê treino, telefone nem pagamento de aluno", async () => {
-    for (const t of TABELAS.filter((t) => t !== "logos")) assert.deepEqual(ok(await P.sistema.from(t).select("*")), [], t);
+    for (const t of TABELAS.filter((t) => !["logos", "convites"].includes(t))) assert.deepEqual(ok(await P.sistema.from(t).select("*")), [], t);
     const r = ok(await P.sistema.rpc("resumo_academias")).find((x) => x.academia_id === A.id);
     assert.deepEqual([r.alunos, r.professores], [2, 1]);
   });

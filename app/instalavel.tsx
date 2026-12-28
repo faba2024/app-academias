@@ -9,9 +9,9 @@ const Etiquetas = ({ manifesto, icone, nome, cor }: { manifesto: string; icone: 
   </>
 );
 /** Faz o celular instalar o app com nome, ícone e cor da academia. O app da equipe é outro ícone, separado do app dos alunos. */
-export function Instalavel({ marca, equipe }: { marca: Marca; equipe?: boolean }) {
+export function Instalavel({ marca, equipe, convite }: { marca: Marca; equipe?: boolean; convite?: string }) {
   const q = equipe ? "?equipe=1" : "";
-  return <Etiquetas manifesto={`/marca/${marca.slug}/manifesto${q}`} icone={`/marca/${marca.slug}/icone${q}`} nome={equipe ? `Equipe ${marca.nome}` : marca.nome} cor={marca.cor_fundo} />;
+  return <Etiquetas manifesto={`/marca/${marca.slug}/manifesto${q}${equipe && convite ? `&c=${convite}` : ""}`} icone={`/marca/${marca.slug}/icone${q}`} nome={equipe ? `Equipe ${marca.nome}` : marca.nome} cor={marca.cor_fundo} />;
 }
 /** App do dono do sistema, onde ele cria e remove academias. */
 export const InstalavelPainel = () => <Etiquetas manifesto="/painel/manifesto" icone="/painel/icone" nome="Minhas academias" cor="#16130F" />;

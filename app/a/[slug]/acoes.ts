@@ -206,3 +206,11 @@ export async function tirarAviso(slug: string, id: string): Promise<Retorno> {
   atualiza(slug);
   return { ok: "Aviso retirado." };
 }
+/** Gera outro link de cadastro da equipe. O antigo para de valer. */
+export async function trocarConvite(slug: string, _: Retorno): Promise<Retorno> {
+  const { academia, sb } = await acesso(slug, "dono");
+  const { error } = await sb.rpc("trocar_convite", { p_academia: academia.id });
+  if (error) return falha("trocar convite", error);
+  atualiza(slug);
+  return { ok: "Link trocado" };
+}

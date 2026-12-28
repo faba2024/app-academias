@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { conviteDa } from "@/lib/convite";
 import { todasAcademias } from "@/lib/dados";
 import { Divulga } from "@/app/divulga";
 import { Moldura } from "@/app/moldura";
@@ -33,7 +34,7 @@ export default async function UmaAcademia({ params }: { params: Promise<{ slug: 
         <Formulario acao={criarDono.bind(null, id, slug)} botao="Criar acesso do dono" limparAoSalvar><Pessoa /></Formulario>
       </section>
       <section><h2 className="some-no-papel">App dos alunos</h2><p className="suave some-no-papel">É este link que a academia entrega para os alunos dela.</p><Divulga slug={slug} nome={a.nome} /></section>
-      <section className="some-no-papel"><h2>App da equipe</h2><p className="suave">Para o dono, os professores e o personal desta academia.</p><Divulga slug={slug} nome={a.nome} equipe /></section>
+      <section className="some-no-papel"><h2>App da equipe</h2><p className="suave">Cada professor ou personal abre este link, cria o login e já entra. O dono usa o login criado acima.</p><Divulga slug={slug} nome={a.nome} equipe convite={await conviteDa(id)} /></section>
       <section><h2>Logo e cores</h2><Marca id={id} inicial={marca} /></section>
       <section className="some-no-papel"><h2>Remover academia</h2><p className="suave">Ela sai da sua lista, ninguém dela entra e o link para de abrir. Os dados ficam guardados, e você pode trazer de volta.</p>
         <BotaoAcao acao={mudarSituacao.bind(null, id, "removida")} nome="Remover academia" confirma={`Remover ${a.nome}?`} /></section>

@@ -41,7 +41,9 @@ async function criaConta(email) {
 
 const academias = ok(await sb.from("academias").upsert(ACADEMIAS, { onConflict: "slug" }).select("id,slug"));
 const idDa = Object.fromEntries(academias.map((a) => [a.slug, a.id]));
-ok(await sb.from("donos_sistema").upsert({ usuario_id: await conta("sistema@app.example") }));
+// Só na primeira vez. Depois disso o login do painel é do dono do sistema: recriar a conta de teste abriria todas as academias.
+const semDono = !ok(await sb.from("donos_sistema").select("usuario_id").limit(1)).length;
+if (semDono) ok(await sb.from("donos_sistema").insert({ usuario_id: await conta("sistema@app.example") }));
 for (const [email, nome, slug, papel] of PESSOAS) {
   ok(await sb.from("membros").upsert({ academia_id: idDa[slug], usuario_id: await conta(email), nome, papel }, { onConflict: "academia_id,usuario_id" }));
 }
@@ -75,5 +77,5 @@ for (const [email, , slug] of PESSOAS.filter((p) => p[3] === "aluno")) {
 const AVISOS = { vulcao: ["Horário de fim de ano", "Dia 31 abrimos das 7h às 12h. Dia 1º ficamos fechados e voltamos no dia 2, às 6h."], mare: ["Aula de alongamento", "Toda quarta, às 19h, com a professora Ana. É só chegar."] };
 for (const [slug, [titulo, texto]] of Object.entries(AVISOS)) if (idDa[slug] && !ok(await sb.from("avisos").select("id").eq("academia_id", idDa[slug]).limit(1)).length) ok(await sb.from("avisos").insert({ academia_id: idDa[slug], titulo, texto }));
 console.log("Pronto. Contas criadas, todas com a senha que você colocou em SENHA_EXEMPLOS:\n");
-console.log("  sistema@app.example  (dono do sistema)");
+console.log(semDono ? "  sistema@app.example  (dono do sistema)" : "  O login do dono do sistema já existia e não mudou.");
 for (const [email, nome, slug, papel] of PESSOAS) console.log(`  ${email}  (${papel}, ${nome}, ${slug})`);

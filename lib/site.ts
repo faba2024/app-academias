@@ -14,8 +14,8 @@ const PAINEL = "https://app-academias-painel.vercel.app", EQUIPE = "https://app-
 
 /** Link que a academia entrega para os alunos instalarem o app. */
 export const linkDoApp = async (slug: string) => `${await site()}/baixar/${slug}`;
-/** Link para o personal, o professor e o dono instalarem o app da equipe. */
-export const linkDaEquipe = async (slug: string) => `${noAr ? EQUIPE : await site()}/baixar/${slug}/equipe`;
+/** Link para o personal, o professor e o dono instalarem o app da equipe. Com o convite, a página também deixa criar o login. */
+export const linkDaEquipe = async (slug: string, convite?: string) => `${noAr ? EQUIPE : await site()}/baixar/${slug}/equipe${convite ? `?c=${encodeURIComponent(convite)}` : ""}`;
 /** Link para o dono do sistema instalar o app dele. */
 export const linkDoPainel = async () => `${noAr ? PAINEL : await site()}/painel`;
 

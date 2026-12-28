@@ -4,6 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { eu, UUID } from "@/lib/dados";
 import { admin, criarLogin, renovarSenha } from "@/lib/admin";
 import { linkDaEquipe } from "@/lib/site";
+import { createClient } from "@supabase/supabase-js";
+import { ambiente } from "@/lib/ambiente";
+import { LOGIN_INICIAL } from "@/lib/login";
 import { supabase } from "@/lib/supabase";
 import type { Retorno } from "@/app/pecas";
 
@@ -67,4 +70,25 @@ export async function novaSenhaDono(membro: string, slug: string, _: Retorno): P
   if (!m.data) return { erro: TENTE };
   const r = await renovarSenha(m.data.usuario_id);
   return r.erro !== undefined ? { erro: r.erro } : { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await linkDaEquipe(slug) } };
+}
+/** O dono do sistema escolhe o próprio e-mail e senha. Quem ainda está no login de teste não precisa repetir a senha atual. */
+export async function salvarMeuLogin(_: Retorno, d: FormData): Promise<Retorno> {
+  const sb = await sistema(), { data } = await sb.auth.getUser(), atual = data.user?.email;
+  if (!atual) redirect("/entrar");
+  const email = texto(d, "email").toLowerCase(), nova = String(d.get("nova") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120 || /\.(example|invalid)$/.test(email)) return { erro: "Confira o e-mail." };
+  if (nova.length < 10 || nova.length > 72) return { erro: "Use uma senha com 10 letras ou números, no mínimo." };
+  if (new Set(nova).size < 5 || nova.toLowerCase().includes(email.split("@")[0])) return { erro: "Essa senha é fácil de adivinhar. Misture palavras e números, sem o seu e-mail." };
+  if (atual !== LOGIN_INICIAL) {
+    const { url, chave } = ambiente();
+    const t = await createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } }).auth.signInWithPassword({ email: atual, password: String(d.get("atual") ?? "") });
+    if (t.error) return { erro: t.error.status === 429 ? "Muitas tentativas. Espere alguns minutos." : "A senha atual não confere." };
+  }
+  const { error } = await admin().auth.admin.updateUserById(data.user!.id, { email, password: nova, email_confirm: true });
+  if (error) return error.code === "email_exists" ? { erro: "Este e-mail já está em uso no app. Use outro." } : error.code === "weak_password" ? { erro: "Essa senha é fácil de adivinhar. Escolha outra." } : falha("salvar login", error);
+  // Trocar a senha encerra os logins abertos. Este aparelho entra de novo com o login novo.
+  const volta = await sb.auth.signInWithPassword({ email, password: nova });
+  if (volta.error) redirect("/entrar");
+  revalidatePath("/sistema", "layout");
+  redirect("/sistema");
 }

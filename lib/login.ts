@@ -8,3 +8,5 @@ export const emailDoNome = (nome: string, slug: string) => `${nomeDeLogin(nome).
 export const entraPorNome = (email: string) => email.endsWith(FIM);
 /** O que a pessoa digita para entrar. */
 export const comoEntra = (email: string) => (entraPorNome(email) ? email.split("@")[0].replaceAll(".", " ") : email);
+/** Conta de teste do painel, criada junto com o sistema. Some quando o dono do sistema cria o login dele. */
+export const LOGIN_INICIAL = "sistema@app.example";
