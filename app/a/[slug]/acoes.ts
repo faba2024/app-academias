@@ -19,22 +19,6 @@ async function endereco(slug: string) {
 }
 
 /* ---------- aluno ---------- */
-type Serie = { item: string; treino: string; exercicio: string; numero: number; reps: number | null; carga: number | null; feita: boolean };
-export async function marcarSerie(slug: string, s: Serie): Promise<Retorno> {
-  const { academia, membro, sb } = await acesso(slug, "aluno");
-  if (!UUID.test(s.item) || !UUID.test(s.treino)) return { erro: TENTE };
-  const desta = { item_id: s.item, dia: hoje(), numero: s.numero, aluno_id: membro };
-  if (!s.feita) {
-    const { error } = await sb.from("series_feitas").delete().match(desta);
-    return error ? falha("desmarcar série", error) : { ok: "Salvo" };
-  }
-  const valores = { reps: s.reps, carga: s.carga };
-  const antes = await sb.from("series_feitas").update(valores).match(desta).select("id");
-  if (antes.error) return falha("corrigir série", antes.error);
-  if (antes.data.length) return { ok: "Salvo" };
-  const { error } = await sb.from("series_feitas").insert({ academia_id: academia.id, aluno_id: membro, item_id: s.item, treino_id: s.treino, exercicio: s.exercicio, numero: s.numero, ...valores });
-  return error && error.code !== "23505" ? falha("marcar série", error) : { ok: "Salvo" };
-}
 async function prefere(slug: string, mudanca: { meta_semanal?: number; favoritos?: string[] }): Promise<Retorno> {
   const { academia, membro, sb } = await acesso(slug, "aluno");
   const antes = await sb.from("preferencias").update(mudanca).eq("aluno_id", membro).select("aluno_id");

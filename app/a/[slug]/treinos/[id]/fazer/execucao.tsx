@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Item } from "@/lib/dados";
 import type { Exercicio } from "@/lib/exercicios";
@@ -8,7 +9,6 @@ import { Capa, Foto } from "@/app/foto";
 import { Icone } from "@/app/icones";
 import { ChamarProfessor } from "@/app/chamados";
 import { Instrutor } from "../../../exercicios/[id]/instrutor";
-import { marcarSerie } from "../../../acoes";
 
 export type Feita = { item: string; numero: number; reps: number | null; carga: number | null };
 type Linha = { reps: string; carga: string; feita: boolean };
@@ -33,7 +33,7 @@ function toca() {
 }
 
 export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios, feitas, ultima, maior, inicio, fim, pasta, destaque, aprovados }: Props) {
-  const base = `/a/${slug}`, ficha = useMemo(() => new Map(exercicios.map((e) => [e.id, e])), [exercicios]);
+  const rota = useRouter(), base = `/a/${slug}`, ficha = useMemo(() => new Map(exercicios.map((e) => [e.id, e])), [exercicios]);
   const [linhas, setLinhas] = useState<Record<string, Linha[]>>(() => Object.fromEntries(itens.map((i) => [i.id, Array.from({ length: i.series }, (_, n) => {
     const f = feitas.find((x) => x.item === i.id && x.numero === n + 1);
     return f ? { reps: mostra(f.reps), carga: mostra(f.carga), feita: true } : { reps: i.reps.match(/^\d+/)?.[0] ?? "", carga: mostra(ultima[i.exercicio] ?? i.carga), feita: false };
@@ -42,7 +42,7 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
   const [pos, setPos] = useState(() => Math.max(0, itens.findIndex((i) => !completo(i.id)))), [resumo, setResumo] = useState(() => itens.every((i) => completo(i.id)));
   const [erro, setErro] = useState(""), [descanso, setDescanso] = useState<{ ate: number; total: number } | null>(null), [agora, setAgora] = useState(0);
   const [comecou, setComecou] = useState(inicio ? Date.parse(inicio) : 0), [acabou, setAcabou] = useState(fim ? Date.parse(fim) : 0), [em4d, setEm4d] = useState(false), [copiado, setCopiado] = useState(false);
-  const janela = useRef<HTMLDialogElement>(null), filas = useRef(new Map<string, Promise<unknown>>());
+  const janela = useRef<HTMLDialogElement>(null), falhou = useRef(false), [saindo, setSaindo] = useState(false), filas = useRef(new Map<string, Promise<unknown>>());
 
   useEffect(() => { const t = setInterval(() => setAgora(Date.now()), 250); setAgora(Date.now()); return () => clearInterval(t); }, []);
   useEffect(() => { if (descanso && agora >= descanso.ate) { setDescanso(null); toca(); } }, [agora, descanso]);
@@ -65,9 +65,11 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
     setErro("");
     // Um pedido por vez em cada série, na ordem dos toques.
     const chave = `${i.id}:${n}`;
-    const p = (filas.current.get(chave) ?? Promise.resolve()).then(() => marcarSerie(slug, { item: i.id, treino, exercicio: i.exercicio, numero: n + 1, reps, carga, feita: l.feita }))
-      .then((r) => { if (r?.erro) throw new Error(r.erro); })
-      .catch(() => { troca(i.id, n, desfaz); setErro(`A série ${n + 1} não foi salva. Confira a internet e marque de novo.`); });
+    const p = (filas.current.get(chave) ?? Promise.resolve()).then(() => fetch(`${base}/serie`, {
+      method: "POST", keepalive: true, redirect: "error", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ item: i.id, treino, exercicio: i.exercicio, numero: n + 1, reps, carga, feita: l.feita }),
+    })).then((r) => { if (!r.ok) throw new Error(String(r.status)); })
+      .catch(() => { falhou.current = true; troca(i.id, n, desfaz); setErro(`A série ${n + 1} não foi salva. Confira a internet e marque de novo.`); });
     filas.current.set(chave, p);
     return true;
   }
@@ -83,6 +85,12 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
     // A carga usada passa para as próximas séries ainda não feitas.
     setLinhas((x) => ({ ...x, [i.id]: x[i.id].map((y, k) => (k > n && !y.feita ? { ...y, carga: l.carga } : y)) }));
     setDescanso(i.descanso && prontas + 1 < total ? { ate: t + i.descanso * 1000, total: i.descanso * 1000 } : null);
+  }
+  // Só sai quando tudo estiver salvo. Se algo falhou, fica na tela com o aviso.
+  async function sair() {
+    setSaindo(true); falhou.current = false;
+    await Promise.all(filas.current.values());
+    if (falhou.current) setSaindo(false); else rota.push(base);
   }
   const vai = (p: number) => { setPos(p); setErro(""); scrollTo({ top: 0 }); };
 
@@ -100,7 +108,8 @@ export function Execucao({ slug, treino, nome, academia, capa, itens, exercicios
         <dl className="placar"><div><dt>séries</dt><dd>{prontas}</dd></div><div><dt>quilos</dt><dd>{Math.round(kg).toLocaleString("pt-BR")}</dd></div>{min >= 1 && min <= 240 && <div><dt>minutos</dt><dd>{min}</dd></div>}</dl>
         {recordes.length > 0 && <section><h2>Recordes de hoje</h2><ul className="lista">{recordes.map((r) => <li key={r.id}><Foto id={r.id} tam={56} /><span className="cresce"><b>{ficha.get(r.id)?.nome}</b><small className="suave">Antes: {quilos(r.antes)}</small></span><b className="valor">{quilos(r.m)}</b></li>)}</ul></section>}
         <div className="ficha">
-          <Link className="botao" href={base}>Voltar ao início</Link>
+          <button type="button" className="botao" disabled={saindo} onClick={sair}>{saindo ? "Salvando" : "Voltar ao início"}</button>
+          {erro && <p className="erro" role="alert">{erro}</p>}
           <button type="button" className="botao simples" onClick={async () => { try { if (navigator.share) await navigator.share({ text: texto }); else { await navigator.clipboard.writeText(texto); setCopiado(true); } } catch { /* a pessoa fechou */ } }}>{copiado ? "Texto copiado" : "Compartilhar"}</button>
           <button type="button" className="botao simples" onClick={() => setResumo(false)}>Rever as séries</button>
         </div>

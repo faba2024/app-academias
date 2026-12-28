@@ -43,6 +43,7 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
   - Chamados: a tela da equipe confere a cada 10 segundos e só avisa com o app aberto.
 - App do aluno (refeito em 28/12/2026, a pedido do Fabricio, que achou o anterior feio e com poucas opções):
   - `inicio-aluno.tsx` (semana, próximo treino, avisos), `treinos/` (lista, detalhe e `fazer`, a tela de treinar), `evolucao/` (calendário, conquistas, gráficos), `ferramentas/` (cronômetro e anilhas), `exercicios/` com favoritos, `conta/` com meta da semana.
+  - Série feita é gravada pela rota `serie/route.ts` (com `keepalive`), não por ação: ações saem em fila e se perdem ao fechar o app.
   - Banco: `preferencias` (só o próprio aluno vê), `avisos` (o dono escreve, todos leem) e a função `sessoes` (histórico por dia). Contas de treino em `lib/treinos.ts`.
 - Visual: foto grande com texto por cima (`Capa`) para o que abre a tela, um botão principal por tela, ícones de linha em `app/icones.tsx` sempre com nome. Nada de emoji, enfeite sem função ou foto que não seja do 4D.
 
