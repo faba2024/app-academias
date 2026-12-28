@@ -57,15 +57,21 @@ export function BotaoAcao({ acao, nome, confirma, cheio }: { acao: Acao; nome: s
   );
 }
 
-/** Busca em uma lista já montada no servidor. */
-export function Busca({ rotulo, linhas }: { rotulo: string; linhas: { id: string; texto: string; corpo: ReactNode }[] }) {
-  const [busca, setBusca] = useState("");
-  const palavras = limpa(busca).split(/\s+/).filter(Boolean), achados = linhas.filter((l) => palavras.every((p) => limpa(l.texto).includes(p)));
+/** Busca em uma lista já montada no servidor, com filtros opcionais. Começa no primeiro filtro; quem digita busca em todos. */
+export function Busca({ rotulo, linhas, filtros = [] }: { rotulo: string; linhas: { id: string; texto: string; marcas?: string[]; corpo: ReactNode }[]; filtros?: string[] }) {
+  const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState(filtros[0]);
+  const palavras = limpa(busca).split(/\s+/).filter(Boolean), achados = linhas.filter((l) => (palavras.length > 0 || !filtro || l.marcas?.includes(filtro)) && palavras.every((p) => limpa(l.texto).includes(p)));
+  const conta = (f: string) => linhas.filter((l) => l.marcas?.includes(f)).length;
   return (
     <>
-      <label className="campo">{rotulo}<input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} /></label>
-      <ul className="lista">{achados.map((l) => <li key={l.id}>{l.corpo}</li>)}</ul>
-      <p role="status" className="suave">{achados.length ? "" : "Ninguém encontrado com esse nome."}</p>
+      <div className="filtros ficha">
+        <label className="campo">{rotulo}<input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} /></label>
+        {filtros.length > 0 && <div className="fila grupos" role="group" aria-label="Filtrar">
+          {filtros.filter((f) => conta(f)).map((f) => <button key={f} type="button" aria-pressed={!palavras.length && f === filtro} onClick={() => { setBusca(""); setFiltro(f); }}>{f} {conta(f)}</button>)}
+        </div>}
+      </div>
+      <ul className="lista gente">{achados.map((l) => <li key={l.id}>{l.corpo}</li>)}</ul>
+      <p role="status" className="suave">{achados.length ? "" : "Ninguém encontrado."}</p>
     </>
   );
 }

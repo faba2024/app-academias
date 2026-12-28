@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { avisosDa, preferenciasDo, sessoesDo, treinosDo, type Academia } from "@/lib/dados";
-import { diaMes, diasDesde, hoje, plural, primeiro } from "@/lib/formato";
+import { diaMes, diasDesde, hoje, plural, primeiro, saudacao } from "@/lib/formato";
 import { capaDe, capaDoGrupo, gruposDe, minutosDe, segunda, sequencia, seriesDe, soma, toneladas } from "@/lib/treinos";
 import { GRUPOS } from "@/lib/exercicios";
 import { Capa } from "@/app/foto";
@@ -14,14 +14,13 @@ export async function InicioAluno({ academia, nome, membro }: { academia: Academ
   const [treinos, sessoes, pref, avisos] = await Promise.all([treinosDo(membro), sessoesDo(membro), preferenciasDo(membro), avisosDa(academia.id)]);
   const dias = new Set(sessoes.map((s) => s.dia)), inicio = segunda(dia), semana = LETRAS.map((l, i) => ({ l, d: soma(inicio, i) }));
   const feitos = semana.filter((s) => dias.has(s.d)).length, seguidas = sequencia(dias, pref.meta_semanal, dia);
-  const hora = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/Sao_Paulo" }));
   const { treino, ultimo } = proximoTreino(treinos, sessoes, dia);
   const hojeFeitas = treino ? sessoes.find((s) => s.dia === dia && s.treino_id === treino.id)?.series ?? 0 : 0, total = treino ? seriesDe(treino.itens) : 0;
   const quando = treino && ultimo.get(treino.id), mes = sessoes.filter((s) => s.dia > soma(dia, -30));
   return (
     <div className="casa">
       <div className="oi">
-        <div><h1>{hora < 12 && hora >= 5 ? "Bom dia" : hora < 18 && hora >= 12 ? "Boa tarde" : "Boa noite"}, {primeiro(nome)}</h1>
+        <div><h1>{saudacao()}, {primeiro(nome)}</h1>
           <p className="suave">{feitos >= pref.meta_semanal ? "Meta da semana batida." : feitos ? `Faltam ${pref.meta_semanal - feitos} para a meta da semana.` : "Vamos começar a semana?"}</p></div>
         {seguidas > 0 && <p className="chama"><Icone nome="chama" tam={22} /><b>{seguidas}</b><span>{seguidas === 1 ? "semana na meta" : "semanas na meta"}</span></p>}
       </div>

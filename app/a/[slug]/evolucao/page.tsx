@@ -17,7 +17,7 @@ export default async function MinhaEvolucao({ params, searchParams }: { params: 
   const dias = new Set(sessoes.map((s) => s.dia)), seguidas = sequencia(dias, pref.meta_semanal, dia), atual = dia.slice(0, 7), minimo = mesMais(atual, -12);
   const mes = typeof pedido === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido) && pedido <= atual && pedido >= minimo ? pedido : atual;
   const doMes = sessoes.filter((s) => s.dia.startsWith(mes)), vazios = (new Date(`${mes}-01T00:00:00Z`).getUTCDay() + 6) % 7, quantos = Number(soma(`${mesMais(mes, 1)}-01`, -1).slice(8));
-  const semanas = Array.from({ length: 8 }, (_, i) => soma(segunda(dia), (i - 7) * 7)).map((s) => { const valor = sessoes.filter((x) => x.dia >= s && x.dia <= soma(s, 6)).reduce((t, x) => t + x.quilos, 0); return { rotulo: diaMes(s), valor, texto: toneladas(valor) }; });
+  const semanas = Array.from({ length: 8 }, (_, i) => soma(segunda(dia), (i - 7) * 7)).map((s) => { const valor = sessoes.filter((x) => x.dia >= s && x.dia <= soma(s, 6)).reduce((t, x) => t + x.quilos, 0); return { rotulo: diaMes(s), quando: s === segunda(dia) ? "nesta semana" : `na semana de ${diaMes(s)}`, valor, texto: toneladas(valor) }; });
   const grupos = new Map<string, number>();
   for (const p of pontos) if (p.dia > soma(dia, -30)) grupos.set(grupoDe(p.exercicio), (grupos.get(grupoDe(p.exercicio)) ?? 0) + Number(p.series));
   const musculos = [...grupos].sort((a, b) => b[1] - a[1]), maior = musculos[0]?.[1] ?? 1, proximo = MARCOS.find((m) => m > dias.size);
@@ -47,7 +47,7 @@ export default async function MinhaEvolucao({ params, searchParams }: { params: 
           {musculos.length > 0 && <section><h2>Músculos em 30 dias</h2><ul className="fatias">{musculos.map(([g, n]) => <li key={g}><span>{g}</span><span>{plural(n, "série", "séries")}</span><i style={{ ["--p" as string]: `${(n / maior) * 100}%` }} /></li>)}</ul></section>}
         </div>
       </div>
-      <section><h2>Cargas por exercício</h2><Evolucao pontos={pontos} soCargas /></section>
+      <section><h2>Cargas por exercício</h2><Evolucao pontos={pontos} /></section>
     </Moldura>
   );
 }

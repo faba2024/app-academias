@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { acesso, membrosDa } from "@/lib/dados";
+import { Iniciais } from "@/app/foto";
 import { Moldura } from "@/app/moldura";
 import { BotaoAcao, Formulario } from "@/app/pecas";
 import { cadastrar, mudarAtivo, novaSenha } from "../acoes";
@@ -17,7 +18,7 @@ export default async function Equipe({ params }: { params: Promise<{ slug: strin
           <h2>Professores</h2>
           {professores.length ? <ul className="lista">{professores.map((p) => (
             <li key={p.id} className="solta">
-              <strong>{p.nome}{!p.ativo && <small className="suave">Sem acesso</small>}</strong>
+              <div className="gente-topo"><Iniciais nome={p.nome} /><strong>{p.nome}<small className="suave">{p.ativo ? "Professor" : "Sem acesso"}</small></strong></div>
               <div className="fila">
                 {p.ativo && <BotaoAcao acao={novaSenha.bind(null, s, p.id)} nome="Nova senha" confirma={`A senha atual de ${p.nome} deixa de valer.`} />}
                 <BotaoAcao acao={mudarAtivo.bind(null, s, p.id, !p.ativo)} nome={p.ativo ? "Tirar acesso" : "Devolver acesso"} confirma={p.ativo ? `${p.nome} não entra mais no app.` : undefined} />
@@ -25,7 +26,7 @@ export default async function Equipe({ params }: { params: Promise<{ slug: strin
             </li>
           ))}</ul> : <p className="suave">Nenhum professor cadastrado.</p>}
         </section>
-        <section><h2>Cadastrar professor</h2><Formulario acao={cadastrar.bind(null, s, "professor")} botao="Cadastrar" limparAoSalvar><Pessoa /></Formulario></section>
+        <section className="painel"><h2>Cadastrar professor</h2><Formulario acao={cadastrar.bind(null, s, "professor")} botao="Cadastrar" limparAoSalvar><Pessoa /></Formulario></section>
       </div>
     </Moldura>
   );

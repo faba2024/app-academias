@@ -124,6 +124,9 @@ describe("treinos, mensalidades e chamados também são separados", () => {
       assert.deepEqual(ok(await P[quem].rpc("sessoes", { p_aluno: T.B.aluno })), []);
       assert.deepEqual(ok(await P[quem].rpc("mensalidades", { p_academia: B.id })), []);
       assert.equal(Number(ok(await P[quem].rpc("recebido_no_mes", { p_academia: B.id }))), 0);
+      assert.deepEqual(ok(await P[quem].rpc("movimento", { p_academia: B.id })), []);
+      assert.deepEqual(ok(await P[quem].rpc("treinos_de_hoje", { p_academia: B.id })), []);
+      assert.ok(ok(await P[quem].rpc("recebido_por_mes", { p_academia: B.id })).every((m) => Number(m.total) === 0));
       assert.deepEqual(ok(await P[quem].rpc("resumo_academias")), []);
     });
     test(`${quem} não cria, altera nem apaga na B`, async () => {
@@ -180,6 +183,16 @@ describe("cada papel mexe só no que é dele", () => {
     const [s] = ok(await P.alunoA.rpc("sessoes", { p_aluno: T.A.aluno }));
     assert.deepEqual([Number(s.series), Number(s.quilos), s.treino_id], [1, 960, T.A.treino]);
   });
+  test("painel da equipe conta quem treinou, e só o dono vê o dinheiro", async () => {
+    for (const quem of ["donoA", "profA"]) {
+      const [h] = ok(await P[quem].rpc("treinos_de_hoje", { p_academia: A.id })), dias = ok(await P[quem].rpc("movimento", { p_academia: A.id }));
+      assert.deepEqual([h.aluno_id, Number(h.feitas), Number(h.total)], [T.A.aluno, 1, 3]);
+      assert.deepEqual(dias.map((d) => Number(d.alunos)), [1]);
+    }
+    const meses = async (quem) => ok(await P[quem].rpc("recebido_por_mes", { p_academia: A.id })).map((m) => Number(m.total));
+    assert.deepEqual(await meses("donoA"), [0, 0, 0, 0, 0, 9000]);
+    assert.deepEqual(await meses("profA"), [0, 0, 0, 0, 0, 0]);
+  });
   test("aluno não inventa série de outro dia", async () => {
     assert.equal((await P.alunoA.from("series_feitas").insert(serie(T.A, { numero: 3, dia: "2026-01-01" }))).error?.code, "42501");
   });
@@ -191,7 +204,7 @@ describe("cada papel mexe só no que é dele", () => {
   test("visitante vê só a marca da academia, pelas funções liberadas", async () => {
     const v = novo(), m = ok(await v.rpc("marca_publica", { p_slug: A.slug }));
     assert.deepEqual(Object.keys(m[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
-    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
+    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["movimento", { p_academia: A.id }], ["treinos_de_hoje", { p_academia: A.id }], ["recebido_por_mes", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
       assert.equal((await v.rpc(f, a)).error?.code, "42501", f);
   });
   test("editar o treino guarda o histórico do aluno", async () => {

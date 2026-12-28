@@ -18,6 +18,9 @@ const TRACOS = {
   volta: "M15 5l-7 7 7 7",
   vai: "M9 5l7 7-7 7",
   play: "M8 5l11 7-11 7z",
+  mais: "M12 5v14M5 12h14",
+  qr: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2",
+  conversa: "M4 5h16v11H10l-4 4v-4H4z",
   trofeu: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 4.500 4 5M17 6h3.500c0 3-1.500 4.500-4 5M12 14v4M8 20.500h8M9.500 18h5",
 } as const;
 export type NomeIcone = keyof typeof TRACOS;

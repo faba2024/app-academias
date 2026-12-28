@@ -14,7 +14,7 @@ export default async function Avisos({ params }: { params: Promise<{ slug: strin
       <Link className="voltar" href={`/a/${academia.slug}`}>Início</Link>
       <h1>Avisos</h1>
       <div className="colunas">
-        <section><h2>Publicar aviso</h2>
+        <section className="painel"><h2>Publicar aviso</h2>
           <Formulario acao={criarAviso.bind(null, academia.slug)} botao="Publicar" limparAoSalvar>
             <label className="campo">Título<input name="titulo" maxLength={80} required /></label>
             <label className="campo">Texto<textarea name="texto" maxLength={500} rows={4} /></label>

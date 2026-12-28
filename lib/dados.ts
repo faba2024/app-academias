@@ -150,3 +150,21 @@ export async function avisosDa(academiaId: string) {
   const sb = await supabase();
   return certo(await sb.from("avisos").select("id,titulo,texto,ate,criado_em").eq("academia_id", academiaId).or(`ate.is.null,ate.gte.${hoje()}`).order("criado_em", { ascending: false }).limit(20)) as Aviso[];
 }
+
+export type Presente = { aluno_id: string; treino: string | null; feitas: number; total: number | null; ultima: string };
+/** Movimento das últimas 8 semanas e quem já treinou hoje, para a equipe. */
+export async function movimentoDa(academiaId: string) {
+  const sb = await supabase();
+  const [dias, presentes] = await Promise.all([sb.rpc("movimento", { p_academia: academiaId }), sb.rpc("treinos_de_hoje", { p_academia: academiaId })]);
+  return { dias: certo(dias) as { dia: string; alunos: number }[], presentes: certo(presentes) as Presente[] };
+}
+/** Últimos 6 meses, do mais antigo para o atual. */
+export async function recebidoPorMes(academiaId: string) {
+  const sb = await supabase();
+  return (certo(await sb.rpc("recebido_por_mes", { p_academia: academiaId })) as { mes: string; total: number }[]).map((m) => ({ mes: m.mes, total: Number(m.total) }));
+}
+/** Alunos que têm pelo menos um treino montado. */
+export async function comTreino(academiaId: string) {
+  const sb = await supabase();
+  return new Set((certo(await sb.from("treinos").select("aluno_id").eq("academia_id", academiaId).eq("ativo", true)) as { aluno_id: string }[]).map((t) => t.aluno_id));
+}

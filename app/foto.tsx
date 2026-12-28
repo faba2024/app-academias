@@ -14,3 +14,7 @@ export function Capa({ nome, classe = "", children, ja }: { nome: string; classe
     </div>
   );
 }
+/** Iniciais da pessoa. O app não guarda foto de ninguém. */
+export function Iniciais({ nome }: { nome: string }) {
+  return <i className="iniciais" aria-hidden="true">{nome.trim().split(/\s+/).filter((_, i, l) => !i || i === l.length - 1).map((p) => p[0]).join("").toUpperCase()}</i>;
+}

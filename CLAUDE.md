@@ -45,6 +45,9 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
   - `inicio-aluno.tsx` (semana, próximo treino, avisos), `treinos/` (lista, detalhe e `fazer`, a tela de treinar), `evolucao/` (calendário, conquistas, gráficos), `ferramentas/` (cronômetro e anilhas), `exercicios/` com favoritos, `conta/` com meta da semana.
   - Série feita é gravada pela rota `serie/route.ts` (com `keepalive`), não por ação: ações saem em fila e se perdem ao fechar o app.
   - Banco: `preferencias` (só o próprio aluno vê), `avisos` (o dono escreve, todos leem) e a função `sessoes` (histórico por dia). Contas de treino em `lib/treinos.ts`.
+- Telas da equipe (refeitas em 28/12/2026): `inicio-dono.tsx` e `inicio-professor.tsx` usam `hoje.tsx` (treinaram hoje, treinando agora, movimento). O dinheiro só aparece para o dono.
+  - Números prontos no banco: `movimento`, `treinos_de_hoje` e `recebido_por_mes`. "Treinando agora" é quem marcou série nos últimos 30 minutos e não terminou.
+  - Pessoas aparecem com as iniciais (`Iniciais` em `app/foto.tsx`): o app não guarda foto de ninguém.
 - Visual: foto grande com texto por cima (`Capa`) para o que abre a tela, um botão principal por tela, ícones de linha em `app/icones.tsx` sempre com nome. Nada de emoji, enfeite sem função ou foto que não seja do 4D.
 
 ## Tecnologia

@@ -11,7 +11,7 @@ export default async function Inicio({ params }: { params: Promise<{ slug: strin
   return (
     <Moldura academia={academia} papel={papel} largo>
       {papel === "aluno" ? <InicioAluno academia={academia} nome={nome} membro={membro} />
-        : papel === "professor" ? <InicioProfessor academia={academia} nome={nome} /> : <InicioDono academia={academia} />}
+        : papel === "professor" ? <InicioProfessor academia={academia} nome={nome} /> : <InicioDono academia={academia} nome={nome} />}
     </Moldura>
   );
 }
