@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Academias" };
 export default async function Sistema() {
   const { academias: todas, donos, contas } = await todasAcademias();
   const inicial = (await (await supabase()).auth.getUser()).data.user?.email === LOGIN_INICIAL;
+  const novas = (await (await supabase()).from("mensagens_ajuda").select("id", { count: "exact", head: true }).is("respondida_em", null)).count ?? 0;
   const academias = todas.filter((a) => a.situacao !== "removida"), removidas = todas.filter((a) => a.situacao === "removida");
   const alunos = academias.reduce((s, a) => s + Number(contas.get(a.id)?.alunos ?? 0), 0), bloqueadas = academias.filter((a) => a.situacao === "bloqueada").length;
   return (
@@ -30,6 +31,7 @@ export default async function Sistema() {
         );
       })}</ul> : <p className="suave">Nenhuma academia ainda. Cadastre a primeira com logo e cores.</p>}
       {removidas.length > 0 && <section><h2>Removidas</h2><ul className="lista">{removidas.map((a) => <li key={a.id}><Link href={`/sistema/${a.slug}`}>{a.nome}<span className="suave">Ver e trazer de volta</span></Link></li>)}</ul></section>}
+      <section><h2>Mensagens</h2><p className="suave">{novas ? `${plural(novas, "mensagem espera", "mensagens esperam")} resposta.` : "Nenhuma mensagem esperando resposta."}</p><Link className={novas ? "botao" : "botao simples"} href="/sistema/mensagens">Ver mensagens</Link></section>
       {!inicial && <section><h2>Meu login</h2><p className="suave">O e-mail e a senha que você usa neste app.</p><Link className="botao simples" href="/sistema/login">Trocar e-mail ou senha</Link></section>}
       <section><h2>Este app no seu celular</h2><p className="suave">Instale na tela inicial para criar e remover academias de onde estiver.</p><Link className="botao simples" href="/painel">Instalar no celular</Link></section>
     </Moldura>

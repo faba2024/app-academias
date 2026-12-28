@@ -10,11 +10,11 @@ Um app só, para todas as academias. O aluno baixa, escolhe a academia dele, e o
 - Teste de montagem no GitHub: aba Actions, "App do iPhone". Verde quer dizer que o app compila.
 
 ## O que só o Fabricio pode fazer
-1. **Conferir o nome.** Fabricio escolheu "Treino 4D" em 28/12/2026. Falta procurar na App Store e no INPI. A Apple só confirma se está livre na hora de criar o app na conta. Se precisar trocar, ele fica em `capacitor.config.json` e em `CFBundleDisplayName` (`ios/App/App/Info.plist`).
+1. **Conferir o nome.** Fabricio escolheu "Treino 4D" em 28/12/2026. Buscas na internet nesse dia não acharam outro app nem marca com o nome. Falta procurar direto na App Store e no INPI. A Apple só confirma se está livre na hora de criar o app na conta. Se precisar trocar, ele fica em `capacitor.config.json` e em `CFBundleDisplayName` (`ios/App/App/Info.plist`).
 2. **Escolher o código do app** (hoje `app.treino4d`, ainda dá para trocar). Ele fica em `capacitor.config.json` e em `project.pbxproj`. Depois do primeiro envio, não muda nunca mais.
 3. **Abrir a conta de desenvolvedor** em https://developer.apple.com/programs/ . Como pessoa física, a loja mostra o seu nome. Como empresa, precisa de CNPJ e do número D-U-N-S, que é gratuito.
-4. **Dizer qual e-mail de contato vai a público.** Ele entra na Vercel, na variável `CONTATO_EMAIL`, e aparece na privacidade e na ajuda. Sem ele, a página de ajuda não tem como falar com o dono do sistema, e a Apple cobra isso.
-5. **Pedir a revisão dos exercícios e dos treinos prontos** a um profissional de educação física. O aviso de "não revisado" na tela pode fazer a Apple recusar.
+4. **Olhar as mensagens da ajuda.** A página de ajuda tem um formulário, e as mensagens chegam no painel, em Mensagens. Se quiser mostrar também um e-mail, ponha na Vercel a variável `CONTATO_EMAIL`.
+5. **Pedir a revisão dos exercícios e dos treinos prontos** a um profissional de educação física. O aviso de "não revisado" na tela pode fazer a Apple recusar. O material para ele preencher sai com `node ferramentas/material-de-revisao.mjs saida.pdf`.
 
 ## Depois da conta aberta
 - Criar a chave de envio no App Store Connect e guardar nos segredos do GitHub (Settings, Secrets and variables, Actions). Nunca na conversa nem em arquivo.

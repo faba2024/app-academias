@@ -363,6 +363,20 @@ describe("o que deve funcionar funciona", () => {
 });
 
 describe("app da loja", () => {
+  test("mensagem de ajuda: qualquer um envia, só o dono do sistema lê", async () => {
+    const v = novo(), nome = `Ajuda ${marca}`;
+    ok(await v.rpc("enviar_mensagem_ajuda", { p_nome: nome, p_contato: "a@b.example", p_texto: "Não consigo entrar" }));
+    try {
+      const { id } = ok(await P.sistema.from("mensagens_ajuda").select("id").eq("nome", nome).single());
+      assert.ok((await v.from("mensagens_ajuda").select("*")).error);
+      for (const quem of ["donoA", "profA", "alunoA", "solto"]) {
+        assert.deepEqual(ok(await P[quem].from("mensagens_ajuda").select("*")), [], quem);
+        assert.deepEqual(ok(await P[quem].from("mensagens_ajuda").delete().eq("id", id).select()), [], quem);
+      }
+      assert.ok((await v.rpc("enviar_mensagem_ajuda", { p_nome: "x", p_contato: "", p_texto: "" })).error);
+      ok(await P.sistema.from("mensagens_ajuda").update({ respondida_em: new Date().toISOString() }).eq("id", id));
+    } finally { ok(await admin.from("mensagens_ajuda").delete().eq("nome", nome)); }
+  });
   test("procura academia sem login e só mostra o que é público", async () => {
     const v = novo(), r = ok(await v.rpc("buscar_academias", { p_texto: A.slug }));
     assert.deepEqual(r.map((x) => x.slug), [A.slug]);

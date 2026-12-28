@@ -31,7 +31,7 @@ Na pasta do projeto, um comando por vez:
     npm run exemplos
     npm run teste
 
-O teste tem que terminar com `pass 54` e `fail 0`.
+O teste tem que terminar com `pass 55` e `fail 0`.
 
 ## 4. No computador
 Rode `npm run dev` e abra http://localhost:3000. Todas as contas usam a senha de `SENHA_EXEMPLOS`:

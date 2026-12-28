@@ -502,3 +502,10 @@ main > .agua .agua-barra::after { background: var(--destaque); }
 .texto ul { display: grid; gap: 8px; list-style: disc; padding-left: 20px; }
 .excluir summary { min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .excluir[open] { display: grid; gap: 14px; }
+
+.nome-app { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.nome-app span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #16130F; }
+.so-robo { position: absolute; left: -9999px; }
+.mensagens { display: grid; gap: 14px; }
+.mensagem { display: grid; gap: 12px; }
+.mensagem > p { white-space: pre-wrap; overflow-wrap: anywhere; }

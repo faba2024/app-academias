@@ -92,3 +92,20 @@ export async function salvarMeuLogin(_: Retorno, d: FormData): Promise<Retorno> 
   revalidatePath("/sistema", "layout");
   redirect("/sistema");
 }
+
+export async function marcarRespondida(id: string): Promise<Retorno> {
+  const sb = await sistema();
+  if (!UUID.test(id)) return { erro: TENTE };
+  const r = await sb.from("mensagens_ajuda").update({ respondida_em: new Date().toISOString() }).eq("id", id);
+  if (r.error) return falha("marcar mensagem", r.error);
+  revalidatePath("/sistema", "layout");
+  return null;
+}
+export async function apagarMensagem(id: string): Promise<Retorno> {
+  const sb = await sistema();
+  if (!UUID.test(id)) return { erro: TENTE };
+  const r = await sb.from("mensagens_ajuda").delete().eq("id", id);
+  if (r.error) return falha("apagar mensagem", r.error);
+  revalidatePath("/sistema", "layout");
+  return null;
+}
