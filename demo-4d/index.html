@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instrutor 4D para academias</title>
+<meta name="claude:search" content="Demonstração de instrutor de academia em 4D: um corpo humano realista se movimenta em 40 aparelhos e exercícios, com os músculos trabalhados acesos. O aluno escolhe o aparelho, vê a forma certa e os erros comuns, gira a câmera e usa câmera lenta. Também chamado de guia de exercícios 3D ou personal virtual.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#16130F;--panel:#241F1A;--ink:#FAF6F1;--soft:#C4B9AD;--line:#473E35;--acc:#FF6A2B;--ok:#4CD496}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 440px;min-height:100vh;min-height:100dvh}
+.cena{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#6F6E6D;color:#16130F}
+#tela{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#tela:active{cursor:grabbing}
+.topo{position:absolute;left:18px;top:14px;display:flex;align-items:center;gap:8px;font:700 17px 'Barlow Condensed',sans-serif;pointer-events:none}
+.reps{position:absolute;right:14px;top:12px;text-align:center;pointer-events:none;font-weight:600;background:rgba(22,19,15,.82);color:#fff;border-radius:8px;padding:6px 14px 8px;min-width:84px;line-height:1.2}
+.reps b{display:block;font:700 60px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.fase,.marca{position:absolute;left:18px;bottom:74px;pointer-events:none;color:#fff;border-radius:8px;padding:7px 14px}
+.fase{background:rgba(22,19,15,.82);font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.fase small{display:block;font:500 16px/1.35 Barlow,sans-serif}
+.marca{background:#B3202A;font-weight:600;font-size:18px}
+.ctl{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:6px;color:var(--ink)}
+.ctl button{padding:0 13px;border:0;border-radius:8px;background:rgba(22,19,15,.86);font-weight:600;font-size:16px}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.carga{position:absolute;inset:0;display:grid;place-content:center;gap:12px;justify-items:center;background:#6F6E6D;color:#fff;font-weight:600}
+.carga i{display:block;width:200px;height:8px;border-radius:8px;background:#4a4949;overflow:hidden}.carga i::after{content:"";display:block;height:100%;width:var(--p,8%);background:#fff}
+@media(max-width:860px){.app{display:block}.cena{position:relative;height:60vh;height:60svh;min-height:400px}.reps b{font-size:44px}.ctl button{padding:0 9px;font-size:15px}.ctl{gap:5px;left:10px;right:10px}.fase,.marca{bottom:auto;top:52px;left:14px;padding:6px 12px}.fase{font-size:22px}.fase small{font-size:15px}}
+</style>
+<main class="app">
+<section class="cena" aria-label="Demonstração do exercício em 4D">
+  <canvas id="tela" role="img" aria-label="Pessoa fazendo o exercício no aparelho. Arraste para girar."></canvas>
+  <div class="topo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#16130F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 23L10 6h6l8 17M10 6l3 5 3-5"/></svg>Academia Vulcão</div>
+  <div class="reps" id="reps"><b id="num">1</b><span id="de"></span></div>
+  <div class="marca" id="marca" hidden></div>
+  <div class="fase" id="fase"></div>
+  <div class="ctl" id="ctl">
+    <button id="play" type="button">Pausar</button>
+    <button id="lento" type="button" aria-pressed="false">Lento</button>
+    <button type="button" data-v="90" style="margin-left:auto">Frente</button>
+    <button type="button" data-v="0">Lado</button>
+    <button type="button" data-v="-125">Costas</button>
+  </div>
+  <div class="carga" id="carga"><span>Carregando o corpo em 4D</span><i id="barra"></i></div>
+</section>
+<style>
+.info{padding:22px 24px 32px;display:flex;flex-direction:column;gap:20px}
+.fila{display:flex;gap:8px;overflow-x:auto;margin-inline:-24px;padding:3px 24px;scrollbar-width:none}
+.fila::-webkit-scrollbar{display:none}
+.fila button{flex:none;border:1px solid var(--line);border-radius:8px;background:none;font-weight:600;padding:0 14px;white-space:nowrap}
+#grupos button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#lista{flex-wrap:wrap}
+#lista button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.info h1{font-size:44px}
+.dose{color:var(--soft);margin-top:6px}
+.nums{display:flex;gap:26px;margin-top:14px}
+.nums b{display:block;font:700 32px/1.05 'Barlow Condensed',sans-serif}
+.nums span{color:var(--soft);font-size:16px}
+.modo{display:flex;flex-direction:column;gap:8px}
+.modo button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:2px solid transparent;border-radius:8px;background:var(--panel);font-weight:600;text-align:left}
+.modo svg{flex:none}
+.modo button[aria-pressed=true]{border-color:currentColor}
+.modo .c{color:var(--ok)}.modo .e{color:#FF8F92}
+.modo button span{color:var(--ink)}
+.txt h2{font-size:26px;margin-bottom:10px}
+.txt ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.txt p+p{margin-top:10px}
+#prof{border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;min-height:54px;padding:0 16px}
+.nota{font-size:15px;color:var(--soft)}
+@media(max-width:860px){.info{padding:14px 18px 32px;gap:18px}.fila{margin-inline:-18px;padding-inline:18px}#lista{flex-wrap:nowrap}.info h1{font-size:38px}}
+</style>
+<section class="info">
+  <div style="display:grid;gap:10px">
+    <div class="fila" id="grupos" role="group" aria-label="Grupo muscular"></div>
+    <div class="fila" id="lista" role="group" aria-label="Aparelhos e exercícios"></div>
+  </div>
+  <div><h1 id="nome"></h1><p class="dose" id="dose"></p><div class="nums" id="nums"></div></div>
+  <div class="modo" id="modo" role="group" aria-label="Forma certa e erros comuns"></div>
+  <div class="txt" id="txt" aria-live="polite"></div>
+  <button id="prof" type="button">Chamar o professor</button>
+  <p class="nota">Demonstração com academia fictícia. Séries, repetições e tempos são exemplos: quem define o treino e aprova a técnica é o profissional de educação física. Corpo 3D feito a partir do MakeHuman (uso livre, CC0).</p>
+</section>
+</main>
+<script src="three.min.js"></script>
+<script>document.getElementById('barra').style.setProperty('--p','30%')</script>
+<script src="corpo.js"></script>
+<script>document.getElementById('barra').style.setProperty('--p','70%')</script>
+<script src="motor.js"></script>
+<script src="exercicios.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion: reduce)');
+const tela=$('tela'),rd=new THREE.WebGLRenderer({canvas:tela,antialias:true,powerPreference:'high-performance'});
+rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;rd.outputEncoding=THREE.sRGBEncoding;rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.0;
+const cena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,60);
+// luz de estúdio refletida nos metais e na pele
+{const e=new THREE.Scene(),cx=(c,k,x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)}));m.position.set(x,y,z);e.add(m)};const s=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({color:'#2a2826',side:THREE.BackSide}));e.add(s);cx('#fff6ea',9,0,9,0,9,.2,3);cx('#fff',7,8,5,5,.2,6,3);cx('#ffd9b8',5,-9,4,-4,.2,6,3);cx('#dfe8f5',3,-3,3,10,6,4,.2);cx('#6b6460',1,0,-3,0,20,.2,20);
+ const p=new THREE.PMREMGenerator(rd);cena.environment=p.fromScene(e,.03).texture;p.dispose()}
+for(const m of[...Object.values(MT),Motor.pele])m.envMapIntensity=.55;Motor.pele.envMapIntensity=.42;
+cena.add(new THREE.HemisphereLight('#fff6ec','#6b5a4e',.42));
+const sol=new THREE.DirectionalLight('#fff3e4',1.32);sol.position.set(2.2,4.6,2.8);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);Object.assign(sol.shadow.camera,{left:-2.1,right:2.1,top:2.6,bottom:-1.9,near:1,far:11});sol.shadow.radius=5;sol.shadow.bias=-.0004;sol.shadow.normalBias=.012;cena.add(sol,sol.target);
+const contra=new THREE.DirectionalLight('#ffc79a',.95);contra.position.set(-3.2,2.6,-3.4);cena.add(contra);
+// piso emborrachado e fundo infinito
+{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#39383a';x.fillRect(0,0,512,512);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<5200;i++){const v=r();x.fillStyle=v<.10?'#a35a38':v<.3?'#77777a':v<.6?'#2b2a2c':'#47464a';x.globalAlpha=.75;x.fillRect(r()*512,r()*512,1+r()*2,1+r()*2)}x.globalAlpha=1;x.strokeStyle='#232224';x.lineWidth=3;x.strokeRect(0,0,512,512);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(7,7);t.encoding=THREE.sRGBEncoding;t.anisotropy=rd.capabilities.getMaxAnisotropy();
+ const p=new THREE.Mesh(new THREE.CircleGeometry(3.5,80),new THREE.MeshStandardMaterial({map:t,roughness:.9,envMapIntensity:.3}));p.rotation.x=-Math.PI/2;p.receiveShadow=true;cena.add(p);
+ const g=document.createElement('canvas');g.width=4;g.height=256;const y=g.getContext('2d'),l=y.createLinearGradient(0,0,0,256);l.addColorStop(0,'#8b8a88');l.addColorStop(.42,'#a5a3a0');l.addColorStop(.52,'#8d8b89');l.addColorStop(1,'#6a6867');y.fillStyle=l;y.fillRect(0,0,4,256);const f=new THREE.CanvasTexture(g);const b=new THREE.Mesh(new THREE.SphereGeometry(24,32,24),new THREE.MeshBasicMaterial({map:f,side:THREE.BackSide,toneMapped:false,depthWrite:false}));f.encoding=THREE.sRGBEncoding;cena.add(b);
+ const a=new THREE.Mesh(new THREE.RingGeometry(3.5,3.58,96),new THREE.MeshStandardMaterial({color:cor('#D85C2C'),roughness:.7}));a.rotation.x=-Math.PI/2;a.position.y=.001;cena.add(a)}
+cena.add(Motor.grupo);Motor.grupo.visible=false;
+const anel=new THREE.Mesh(new THREE.TorusGeometry(.13,.010,12,56),new THREE.MeshBasicMaterial({color:cor('#E5202C'),depthTest:false,transparent:true,toneMapped:false}));anel.renderOrder=9;cena.add(anel);
+
+/* ---------- estado ---------- */
+const GR=[...new Set(EX.map(e=>e.g))];
+let x=null,kit=null,erro=null,T=0,rep=1,play=!calmo.matches,lento=false,az=.6,azA=.6,el=.13,elA=.13,ult=0,W=1,H=1,pronto=false;
+const ok='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L18 6"/></svg>',xis='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17"/></svg>';
+const COR={certo:cor('#FF4A12'),errado:cor('#F01522')},total=()=>x.tempo||(typeof x.dose[1]==='number'?x.dose[1]:0);
+function menu(foco){
+ $('grupos').innerHTML=GR.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===x.g}">${g}</button>`).join('');
+ $('lista').innerHTML=EX.filter(e=>e.g===x.g).map(e=>`<button type="button" data-id="${e.id}" aria-pressed="${e===x}">${e.nome}</button>`).join('');
+ for(const i of['grupos','lista']){const f=$(i),b=f.querySelector('[aria-pressed=true]');f.scrollLeft=b.offsetLeft-f.offsetLeft-24;if(foco===i)b.focus({preventScroll:true})}}
+function texto(foco){
+ $('nome').textContent=x.nome;$('dose').textContent=(x.nome.startsWith(x.ap)?'':x.ap+'. ')+`Trabalha: ${x.trab.toLowerCase()}.`;
+ const[a,b,c]=x.dose;$('nums').innerHTML=(x.ciclo?`<div><b>${b}</b><span>por treino</span></div>`:`<div><b>${a}</b><span>séries</span></div><div><b>${b}</b><span>${x.tempo?'por série':'repetições'}</span></div><div><b>${c}</b><span>descanso</span></div>`);
+ $('modo').innerHTML=`<button type="button" class="c" data-e="" aria-pressed="${erro==null}">${ok}<span>Forma certa</span></button>`+x.erros.map((r,i)=>`<button type="button" class="e" data-e="${i}" aria-pressed="${erro===i}">${xis}<span>Erro: ${r[0].toLowerCase()}</span></button>`).join('');
+ if(foco)$('modo').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ $('txt').innerHTML=erro==null?'<h2>Como fazer</h2><ol>'+x.passos.map(p=>`<li>${p}</li>`).join('')+'</ol>':`<h2>Não faça assim</h2><p>${x.erros[erro][1]}</p><p><strong>Como corrigir:</strong> ${x.erros[erro][2]}</p>`;
+ $('de').textContent=x.tempo?'segundos':'de '+x.dose[1];$('reps').hidden=erro!=null||!!x.ciclo;$('marca').hidden=erro==null;if(erro!=null)$('marca').textContent=x.erros[erro][0];
+ erro==null?Motor.musculos(x.pr,x.se):Motor.musculos(x.erros[erro][3]);Motor.U.uCor.value=erro==null?COR.certo:COR.errado}
+function abre(id,foco){x=EX.find(e=>e.id===id)||EX.find(e=>e.id==='agachamento');erro=null;T=calmo.matches&&!play?1.4:0;rep=1;azA=x.cam[2];elA=.13;if(kit)kit.limpa();kit=new Kit();x.monta(kit);cena.add(kit.g);Motor.maos(!!x.aberta);menu(foco);texto();pede()}
+function botoes(){$('play').textContent=play?'Pausar':'Continuar';$('lento').setAttribute('aria-pressed',lento)}
+$('grupos').onclick=e=>{const b=e.target.closest('button');if(b)vai(EX.find(q=>q.g===b.dataset.g).id,'grupos')};
+$('lista').onclick=e=>{const b=e.target.closest('button');if(b)vai(b.dataset.id,'lista')};
+const vai=(id,f)=>{abre(id,f);try{history.replaceState(null,'','#'+id)}catch(_){}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(x&&h!==x.id&&EX.some(e=>e.id===h))abre(h)});
+$('modo').onclick=e=>{const b=e.target.closest('button');if(!b)return;erro=b.dataset.e===''?null:+b.dataset.e;T=play?0:1.6;rep=1;azA=erro==null?x.cam[2]:x.erros[erro][5];texto(1);pede()};
+$('play').onclick=()=>{play=!play;botoes();pede()};$('lento').onclick=()=>{lento=!lento;botoes()};
+$('ctl').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!=null){azA=v*Math.PI/180;elA=.13;pede()}});
+let pega=null;tela.addEventListener('pointerdown',e=>{pega=[e.clientX,az,e.clientY,el];azA=az;tela.setPointerCapture(e.pointerId)});
+tela.addEventListener('pointermove',e=>{if(!pega)return;azA=az=pega[1]-(e.clientX-pega[0])*.009;if(e.pointerType==='mouse')elA=el=Math.max(0,Math.min(1.2,pega[3]+(e.clientY-pega[2])*.005));pede()});
+for(const n of['pointerup','pointercancel'])tela.addEventListener(n,()=>pega=null);
+let pt;$('prof').onclick=()=>{$('prof').textContent='Na versão final, o professor recebe o aviso';clearTimeout(pt);pt=setTimeout(()=>$('prof').textContent='Chamar o professor',3500)};
+
+/* ---------- movimento ---------- */
+const CIC=3.8,lisa=a=>a*a*a*(a*(a*6-15)+10);
+function fase(){if(x.ciclo){const c=(T/x.ciclo)%1;return[c,0,.55+.3*Math.sin(T*6)]}if(x.tempo)return[.5+.5*Math.sin(T*1.6),0,.8+.12*Math.sin(T*9)];
+ const u=(T%CIC)/CIC;let t,f;if(u<.42){t=lisa(u/.42);f=0}else if(u<.50){t=1;f=0}else if(u<.93){t=1-lisa((u-.5)/.43);f=1}else{t=0;f=1}
+ const sobe=x.des?f===1:f===0,vel=u<.42?Math.sin(u/.42*Math.PI):u>.5&&u<.93?Math.sin((u-.5)/.43*Math.PI):.4;return[t,f,sobe?.45+.55*Math.max(vel,x.des?0:t):.28+.2*(x.des?t:1-t)]}
+let fAnt='',pul=.4;
+function quadro(){const[t,f,c]=fase(),o=x.pose(t,erro);let P=Motor.posar(o);
+ if(x.piso){let m=9;for(const s of'RL')m=Math.min(m,P['bola'+s].y-.045,P['torn'+s].y-Motor.AY);const d=x.piso-m;o.quadril.y+=d>0?d:d*.45;P=Motor.posar(o)}
+ kit.mostra(P,t,o);pul+=(c-pul)*.2;Motor.U.uPulso.value=pul;
+ const fz=x.fases[f],ch=erro==null?fz.join('|'):'';if(ch!==fAnt){fAnt=ch;$('fase').hidden=!ch;if(ch)$('fase').innerHTML=`${fz[0]}<small>${fz[1]}</small>`}
+ $('num').textContent=x.tempo?Math.floor(T%x.tempo)+1:rep;
+ const tg=Math.tan(12*Math.PI/180),asp=W/H,r=x.cam[1],d=Math.max(r*1.13/tg,r*(x.larg||.86)/(tg*asp)),cy=x.cam[0]-r*.07,cx=x.cx||0;
+ cam.position.set(cx+Math.sin(az)*Math.cos(el)*d,Math.max(.12,cy+Math.sin(el)*d),Math.cos(az)*Math.cos(el)*d);cam.lookAt(cx,cy,0);sol.target.position.set(cx,.6,0);sol.position.set(cx+2.2,4.6,2.8);
+ anel.visible=erro!=null;if(erro!=null){const j=x.erros[erro][4];anel.position.copy(j==='joelhos'?P.meio('joelho'):P[j]);anel.scale.setScalar(j==='joelhos'?1.7:1.15);anel.quaternion.copy(cam.quaternion)}
+ rd.render(cena,cam)}
+let raf=0;const pede=()=>{if(!raf&&pronto)raf=requestAnimationFrame(passo)};
+function passo(n){raf=0;const dt=Math.min(.05,(n-ult)/1000||0);ult=n;if(play){const a=Math.floor(T/CIC);T+=dt*(lento?.4:1);if(!x.ciclo&&!x.tempo&&Math.floor(T/CIC)>a)rep=rep%total()+1}
+ const k=calmo.matches?1:Math.min(1,dt*6);az+=(azA-az)*k;el+=(elA-el)*k;quadro();if(play&&!document.hidden||Math.abs(azA-az)+Math.abs(elA-el)>.003)pede()}
+document.addEventListener('visibilitychange',()=>pede());
+const medir=()=>{const r=tela.parentElement.getBoundingClientRect();W=r.width;H=r.height;rd.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();pede()};
+const ro=new ResizeObserver(medir);ro.observe(tela.parentElement);
+$('barra').style.setProperty('--p','90%');abre(location.hash.slice(1));botoes();
+const TL=new THREE.TextureLoader(),tx=n=>new Promise((s,e)=>TL.load(n,s,undefined,e));
+Promise.all([tx('pele.jpg'),tx('poros.jpg')]).then(([a,b])=>{a.encoding=THREE.sRGBEncoding;a.anisotropy=8;Motor.pele.map=a;Motor.pele.bumpMap=b;Motor.pele.needsUpdate=true}).catch(()=>{Motor.pele.color.set('#8a5a3c')}).then(()=>{Motor.grupo.visible=true;pronto=true;az=azA;$('carga').remove();medir()});
+window.__teste=(id,e,t,a)=>{play=false;abre(id);erro=e;texto();T=x.ciclo?t*x.ciclo:t*CIC*.42;if(a!=null)azA=a;az=azA;el=elA;pul=.8;quadro()};window.__ok=()=>pronto;
+}
+</script>
+</body>
+</html>

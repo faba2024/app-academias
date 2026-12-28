@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+fotos/
+__pycache__/
+.vercel/
+.DS_Store

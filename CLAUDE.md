@@ -1,0 +1,53 @@
+# App para academias (SaaS com instrutor 4D)
+
+Projeto do Fabricio Dev (Rio do Pires, BA). Responda sempre em português do Brasil, em linguagem simples.
+
+## O que é
+Um sistema só, usado por várias academias. Cada uma paga mensalidade (referência: R$ 59,90) e tem logo, cores, professores e alunos próprios. O diferencial é o instrutor 4D: um corpo realista mostra como usar cada aparelho, a forma certa e os erros comuns.
+
+O objetivo principal é **facilitar a vida de quem trabalha na academia**: o aluno tira a dúvida básica no app e o professor atende quem mais precisa. O app é assistente do professor, não substituto.
+
+## Quem usa
+| Perfil | Faz o quê |
+|---|---|
+| Dono do sistema (Fabricio) | Cadastra academias, personaliza, vê quem pagou, bloqueia e libera |
+| Dono da academia | Cadastra professores e alunos, controla mensalidades, vê quem atrasou e quem sumiu |
+| Professor | Monta treinos com os exercícios do catálogo, recebe chamados dos alunos |
+| Aluno | Vê o treino do dia, assiste ao 4D, marca séries, acompanha cargas, chama o professor |
+
+## O que já existe
+- `demo-4d/`: demonstração pronta e funcionando, HTML e JavaScript puros com three.js r128.
+  - `motor.js`: esqueleto, cinemática inversa, músculos e peças dos aparelhos (`Kit`).
+  - `exercicios.js`: os 40 exercícios. Cada um tem `pose(t, erro)` e `monta(k)`.
+  - `corpo.js`, `pele.jpg`, `poros.jpg`: **gerados**. Não edite à mão; mude `ferramentas/gerar_corpo.py`.
+  - `index.html`: tela, luz, menu e controles. `#leg-press` no endereço abre direto o exercício (base para QR Code).
+- `referencia/telas/`: telas aprovadas como direção visual (aluno, dono da academia, painel geral). São fonte de layout e cores, não código para reaproveitar: usam um formato próprio e não abrem sozinhas no navegador.
+- `docs/EXERCICIOS.md`: como criar ou corrigir um exercício.
+
+Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:8000/demo-4d/`. Abrir o arquivo com dois cliques não funciona, porque o navegador bloqueia as texturas.
+
+## Tecnologia
+- Next.js (App Router) com TypeScript, Supabase (login, banco, arquivos) e Vercel.
+- PWA instalável em iPhone e Android, com nome, ícone e cores da academia.
+- O motor 4D continua em JavaScript puro, carregado só na tela do exercício. Não reescreva em React nem atualize o three.js sem pedido: o visual foi ajustado para a r128.
+
+## Regras que não podem ser quebradas
+1. **Dados separados por academia.** Toda tabela de academia tem `academia_id` e RLS ligado. Teste que a academia A não lê nem altera nada da B.
+2. A chave `service_role` do Supabase nunca vai para o navegador nem para o Git. Segredos ficam em `.env.local`.
+3. Academia bloqueada por atraso perde o acesso, mas **nunca os dados**.
+4. Colete só o necessário do aluno. Não peça dados de saúde, CPF ou foto sem o Fabricio decidir isso.
+5. Nenhum movimento ou texto de exercício foi revisado por profissional de educação física. Mantenha o aviso na tela e um campo de aprovação (`aprovado_por`, `aprovado_em`) por exercício.
+6. Dados de exemplo usam academias fictícias (Academia Vulcão, Studio Maré), nunca nomes reais.
+7. Não prometa na interface o que não funciona. Botão sem função não entra.
+
+## Visual
+- Academia Vulcão: fundo `#16130F`, painel `#241F1A`, texto `#FAF6F1`, destaque `#FF6A2B`, Barlow e Barlow Condensed, cantos de 8 px.
+- Studio Maré: fundo `#EFF6F7`, painel branco, texto `#0F2E35`, destaque `#00707E`, Nunito, cantos de 24 px.
+- As cores de cada academia vêm do banco e viram variáveis CSS. Garanta contraste legível com qualquer cor escolhida.
+- Logo da academia pequena no topo. Celular primeiro. Botões com pelo menos 44 px.
+
+## Como trabalhar
+- Uma fase por vez (veja `docs/FASES.md`). Ao terminar, rode, teste, explique em poucas linhas como conferir e espere o ok.
+- Antes de mudar banco, pagamento ou apagar algo, explique e pergunte.
+- Faça um commit a cada etapa que funciona, para dar para voltar atrás.
+- Ao mexer no 4D, confira com `python ferramentas/fotos.py nome-do-exercicio` e olhe as imagens.

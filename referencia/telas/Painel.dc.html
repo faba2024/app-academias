@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel geral das academias</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{text-align:left;padding:0 12px 0 0;height:45px;border-bottom:1px solid #D5DBDF;font-size:16px;font-weight:400}
+.t thead th{font-size:15px;color:#4A5359;height:36px}
+.t tbody th{font-weight:600}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 740px; box-sizing: border-box; padding: 40px 48px; background: #F3F5F6; color: #16130F; font-family: Barlow, sans-serif; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1">R$ 539,10 recebidos</h1>
+      <span style="font-size: 18px">9 de 10 academias pagaram este mês. Falta R$ 59,90.</span>
+    </div>
+    <button type="button" style="height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: #16130F; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">Cadastrar academia</button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+    <div style="flex: 999 1 560px; min-width: 0; overflow-x: auto">
+      <table class="t" style="width: 100%; min-width: 560px">
+        <thead><tr><th scope="col" style="width: 38%">Academia</th><th scope="col" style="width: 14%">Alunos</th><th scope="col" style="width: 20%">Mensalidade</th><th scope="col" style="width: 14%">Vence dia</th><th scope="col" style="width: 14%">Situação</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Academia Vulcão</th><td>104</td><td>R$ 59,90</td><td>5</td><td>Em dia</td></tr>
+          <tr><th scope="row">Studio Maré</th><td>62</td><td>R$ 59,90</td><td>5</td><td>Em dia</td></tr>
+          <tr><th scope="row">Ferro e Fibra</th><td>88</td><td>R$ 59,90</td><td>10</td><td><span style="display: inline-block; padding: 4px 10px; border-radius: 6px; background: #A32A12; color: #FFFFFF; font-weight: 600">Atrasada</span></td></tr>
+          <tr><th scope="row">Serra Fitness</th><td>71</td><td>R$ 59,90</td><td>10</td><td>Em dia</td></tr>
+          <tr><th scope="row">Corpo em Dia</th><td>45</td><td>R$ 59,90</td><td>10</td><td>Em dia</td></tr>
+          <tr><th scope="row">Box Umbuzeiro</th><td>38</td><td>R$ 59,90</td><td>15</td><td>Em dia</td></tr>
+          <tr><th scope="row">Academia Aroeira</th><td>93</td><td>R$ 59,90</td><td>15</td><td>Em dia</td></tr>
+          <tr><th scope="row">Movimento Studio</th><td>54</td><td>R$ 59,90</td><td>20</td><td>Em dia</td></tr>
+          <tr><th scope="row">Força Total</th><td>120</td><td>R$ 59,90</td><td>20</td><td>Em dia</td></tr>
+          <tr><th scope="row">Academia Horizonte</th><td>67</td><td>R$ 59,90</td><td>20</td><td>Em dia</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="flex: 1 1 340px; background: #FFFFFF; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1">Personalizar o app</h2>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600">Nome da academia
+        <input type="text" value="{{ nome }}" onChange="{{ mudarNome }}" maxlength="24" style="height: 46px; box-sizing: border-box; width: 100%; padding: 0 12px; border: 1px solid #7C878E; border-radius: 8px; background: #FFFFFF; color: #16130F; font: inherit; font-weight: 400; font-size: 17px">
+      </label>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 16px; font-weight: 600">Cor principal</span>
+        <div style="display: flex; gap: 10px">
+          <sc-for list="{{ cores }}" as="c" hint-placeholder-count="5">
+            <button type="button" onClick="{{ c.usar }}" aria-label="{{ c.rotulo }}" aria-pressed="{{ c.ativa }}" style="width: 46px; height: 46px; border-radius: 50%; border: 4px solid #FFFFFF; background: {{ c.hex }}; box-shadow: {{ c.anel }}; cursor: pointer"></button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="border-radius: 12px; background: {{ cor }}; color: {{ tinta }}; padding: 20px; min-height: 150px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 20px">
+        <span style="font-size: 17px; font-weight: 600">{{ nome }}</span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 38px; line-height: 1">Treino de hoje</span>
+      </div>
+      <button type="button" style="height: 48px; border: 0; border-radius: 8px; background: #16130F; color: #FFFFFF; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer">Salvar</button>
+    </div>
+  </div>
+  <span style="font-size: 15px; color: #4A5359">Academias e valores fictícios.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":740}}'>
+class Component extends DCLogic {
+  state = { nome: 'Ferro e Fibra', i: 0 };
+  renderVals() {
+    const cs = [['Amarelo', '#F5C518', '#16130F'], ['Laranja', '#FF6A2B', '#16130F'], ['Verde', '#1C6B45', '#FFFFFF'], ['Azul', '#1F4FA3', '#FFFFFF'], ['Vinho', '#7A1F3D', '#FFFFFF']];
+    const i = this.state.i;
+    return {
+      nome: this.state.nome, cor: cs[i][1], tinta: cs[i][2],
+      mudarNome: (e) => this.setState({ nome: e.target.value }),
+      cores: cs.map((c, j) => ({ rotulo: c[0], hex: c[1], ativa: j === i, anel: j === i ? '0 0 0 3px #16130F' : '0 0 0 1px #B7C1C7', usar: () => this.setState({ i: j }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

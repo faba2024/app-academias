@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Treino do aluno</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: {{ t.bg }}; color: {{ t.ink }}; font-family: {{ t.body }}; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 26px 20px 0">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <div style="display: flex; align-items: center; gap: 8px; font-family: {{ t.display }}; font-weight: 700; font-size: 17px">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="{{ t.accent }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.mark }}"></path></svg>
+        <span>{{ t.nome }}</span>
+      </div>
+      <span style="font-size: 15px; color: {{ t.muted }}">Oi, {{ t.aluno }}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: {{ t.display }}; font-weight: 700; font-size: {{ t.h1 }}; line-height: 1; ">{{ t.treino }}</h1>
+      <span style="font-size: 15px; color: {{ t.muted }}">Montado por {{ t.prof }}</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 600"><span>Séries feitas</span><span>{{ feitas }} de 4</span></div>
+      <div style="height: 8px; border-radius: 8px; background: {{ t.line }}; overflow: hidden"><div style="height: 8px; border-radius: 8px; width: {{ pct }}; background: {{ t.accent }}"></div></div>
+    </div>
+    <div style="background: {{ t.surface }}; border-radius: {{ t.radius }}; padding: 16px 16px 8px; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px">
+        <h2 style="margin: 0; font-family: {{ t.display }}; font-weight: 700; font-size: 24px">{{ t.exercicio }}</h2>
+        <span style="font-size: 14px; color: {{ t.muted }}">Descanso 60 s</span>
+      </div>
+      <sc-for list="{{ series }}" as="s" hint-placeholder-count="4">
+        <button type="button" onClick="{{ s.marcar }}" aria-pressed="{{ s.ok }}" style="display: grid; grid-template-columns: 74px 1fr 1fr 30px; align-items: center; width: 100%; height: 50px; padding: 0; border: 0; border-top: 1px solid {{ t.line }}; background: transparent; color: {{ t.ink }}; font: inherit; font-size: 16px; text-align: left; cursor: pointer">
+          <span style="color: {{ t.muted }}">Série {{ s.n }}</span>
+          <span style="font-weight: 600">{{ s.reps }} reps</span>
+          <span style="font-weight: 600">{{ s.kg }} kg</span>
+          <span style="width: 28px; height: 28px; box-sizing: border-box; border-radius: {{ t.check }}; border: 2px solid {{ s.borda }}; background: {{ s.fundo }}; display: grid; place-items: center">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ s.risco }}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 5"></path></svg>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 15px; font-weight: 600; padding-bottom: 6px">A seguir</span>
+      <sc-for list="{{ t.proximos }}" as="p" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: center; height: 44px; border-top: 1px solid {{ t.line }}; font-size: 16px"><span style="font-weight: 500">{{ p.ex }}</span><span style="color: {{ t.muted }}">{{ p.vol }}</span></div>
+      </sc-for>
+    </div>
+    <button type="button" style="margin-top: auto; margin-bottom: 18px; height: 54px; border: 0; border-radius: {{ t.radius }}; background: {{ t.accent }}; color: {{ t.onAccent }}; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Próximo exercício</button>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 76px; padding: 0 12px 10px; border-top: 1px solid {{ t.line }}; background: {{ t.surface }}; font-size: 15px; font-weight: 600; text-align: center; align-items: center">
+    <span style="color: {{ t.accent }}">Treino</span><span style="color: {{ t.muted }}">Evolução</span><span style="color: {{ t.muted }}">Meu plano</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["vulcao","mare"],"default":"vulcao"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { ok: [true, true, false, false] };
+  renderVals() {
+    const temas = {
+      vulcao: {
+        nome: 'Academia Vulcão', aluno: 'Diego', prof: 'Prof. Marcos', treino: 'Costas e bíceps', exercicio: 'Puxada frontal',
+        bg: '#16130F', surface: '#241F1A', ink: '#FAF6F1', muted: '#B9AEA2', line: '#3B342D', accent: '#FF6A2B', onAccent: '#16130F',
+        display: "'Barlow Condensed', sans-serif", body: 'Barlow, sans-serif', h1: '46px', radius: '8px', check: '6px',
+        mark: 'M2 23L10 6h6l8 17M10 6l3 5 3-5', kg: [40, 45, 45, 50],
+        proximos: [{ ex: 'Remada curvada', vol: '4 × 10' }, { ex: 'Rosca direta', vol: '3 × 12' }, { ex: 'Rosca martelo', vol: '3 × 12' }]
+      },
+      mare: {
+        nome: 'Studio Maré', aluno: 'Lívia', prof: 'Profa. Ana', treino: 'Pernas e glúteos', exercicio: 'Leg press',
+        bg: '#EFF6F7', surface: '#FFFFFF', ink: '#0F2E35', muted: '#4B676E', line: '#D3E2E5', accent: '#00707E', onAccent: '#FFFFFF',
+        display: 'Nunito, sans-serif', body: 'Nunito, sans-serif', h1: '36px', radius: '24px', check: '50%',
+        mark: 'M2 9c4-5 7-5 11 0s7 5 11 0M2 18c4-5 7-5 11 0s7 5 11 0', kg: [80, 90, 90, 100],
+        proximos: [{ ex: 'Elevação pélvica', vol: '4 × 12' }, { ex: 'Cadeira extensora', vol: '3 × 15' }, { ex: 'Panturrilha', vol: '4 × 15' }]
+      }
+    };
+    const t = temas[this.props.tema] || temas.vulcao;
+    const ok = this.state.ok;
+    const n = ok.filter(Boolean).length;
+    return {
+      t, feitas: n, pct: (n * 25) + '%',
+      series: ok.map((v, i) => ({
+        n: i + 1, reps: [12, 10, 10, 8][i], kg: t.kg[i], ok: v,
+        borda: v ? t.accent : t.muted, fundo: v ? t.accent : 'transparent', risco: v ? t.onAccent : 'transparent',
+        marcar: () => this.setState({ ok: this.state.ok.map((x, j) => (j === i ? !x : x)) })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
