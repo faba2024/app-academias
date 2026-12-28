@@ -3,7 +3,7 @@
 O app já está publicado: https://app-academias-faba9.vercel.app (o resto deste guia é para rodar no seu computador).
 
 ## Roteiro rápido
-1. `aluno@vulcao.example`: marque uma série, veja o descanso contar e toque em **Chamar o professor**.
+1. `aluno@vulcao.example`: toque em **Começar treino**, conclua uma série, veja o descanso contar e toque em **Ver em 4D**. Depois veja **Evolução**.
 2. `professor@vulcao.example`, em outro aparelho: o chamado aparece em até 10 segundos. Em **Alunos**, monte um treino para o Igor.
 3. `dono@vulcao.example`: veja quem atrasou, dê baixa em uma mensalidade e cadastre um aluno.
 4. `sistema@app.example`: cadastre uma academia com logo e cores e crie o acesso do dono.
@@ -31,7 +31,7 @@ Na pasta do projeto, um comando por vez:
     npm run exemplos
     npm run teste
 
-O teste tem que terminar com `pass 41` e `fail 0`.
+O teste tem que terminar com `pass 43` e `fail 0`.
 
 ## 4. No computador
 Rode `npm run dev` e abra http://localhost:3000. Todas as contas usam a senha de `SENHA_EXEMPLOS`:

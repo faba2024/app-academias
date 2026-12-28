@@ -23,7 +23,7 @@ export default async function Entrar(p: Props) {
     <div className="tela porta" style={marca ? tema(marca) : undefined}>
       {marca && <Instalavel marca={marca} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div className="porta-foto"><img src="/fotos/remada-curvada-g.webp" alt="" width={900} height={900} /></div>
+      <div className="porta-foto"><img src="/fotos/capa-entrada.webp" alt="" width={960} height={1200} /></div>
       <main className="porta-lado">
         <div className="abre">
           {/* eslint-disable-next-line @next/next/no-img-element */}

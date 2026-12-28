@@ -15,7 +15,7 @@ const novo = () => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, opcoes);
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 const marca = `teste-${randomBytes(4).toString("hex")}`, senha = randomBytes(18).toString("base64url");
 
-const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos"];
+const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos"];
 const usuarios = [], P = {}, M = {}, T = {};
 let A, B;
 const ids = (linhas) => linhas.map((l) => l.id).sort();
@@ -52,6 +52,8 @@ before(async () => {
     const item = ok(await P[`aluno${k}`].from("treino_itens").select("id").eq("treino_id", treino).single()).id;
     T[k] = { treino, item, aluno, academia_id };
     ok(await P[`aluno${k}`].from("series_feitas").insert(serie(T[k])));
+    ok(await P[`aluno${k}`].from("preferencias").insert({ aluno_id: aluno, academia_id }));
+    ok(await P[`dono${k}`].from("avisos").insert({ academia_id, titulo: `Aviso ${k}` }));
     ok(await P[`aluno${k}`].from("chamados").insert({ academia_id, aluno_id: aluno, exercicio: "leg-press" }));
     ok(await P[`dono${k}`].from("fichas").insert({ academia_id, aluno_id: aluno, telefone: "77900000000", valor_centavos: 9000, dia_vencimento: 1, inicio: "2026-01-01" }));
     ok(await P[`dono${k}`].from("pagamentos").insert({ academia_id, aluno_id: aluno, referencia: "2026-01-01", valor_centavos: 9000 }));
@@ -63,7 +65,7 @@ after(async () => {
   const falhas = [];
   const tenta = async (p) => { const { error } = await p; if (error) falhas.push(error.message); };
   const academias = [A, B].filter(Boolean).map((a) => a.id);
-  if (academias.length) for (const t of ["series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
+  if (academias.length) for (const t of ["preferencias", "avisos", "series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("membros").delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("academias").delete().in("id", academias));
   for (const id of usuarios) await tenta(admin.auth.admin.deleteUser(id));
@@ -119,6 +121,7 @@ describe("treinos, mensalidades e chamados também são separados", () => {
       for (const t of TABELAS) assert.deepEqual(ok(await P[quem].from(t).select("*").eq("academia_id", B.id)), [], t);
       assert.deepEqual(ok(await P[quem].rpc("ultimos_treinos", { p_academia: B.id })), []);
       assert.deepEqual(ok(await P[quem].rpc("evolucao", { p_aluno: T.B.aluno })), []);
+      assert.deepEqual(ok(await P[quem].rpc("sessoes", { p_aluno: T.B.aluno })), []);
       assert.deepEqual(ok(await P[quem].rpc("mensalidades", { p_academia: B.id })), []);
       assert.equal(Number(ok(await P[quem].rpc("recebido_no_mes", { p_academia: B.id }))), 0);
       assert.deepEqual(ok(await P[quem].rpc("resumo_academias")), []);
@@ -140,7 +143,10 @@ describe("treinos, mensalidades e chamados também são separados", () => {
       recusado(await p.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("academia_id", B.id).select());
       recusado(await p.from("fichas").update({ valor_centavos: 1 }).eq("academia_id", B.id).select());
       recusado(await p.from("logos").update({ png: "iVBORw0KGgoBBBB" }).eq("academia_id", B.id).select());
-      for (const t of ["treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
+      recusado(await p.from("preferencias").insert({ academia_id: A.id, aluno_id: b.aluno }).select());
+      recusado(await p.from("preferencias").update({ meta_semanal: 7 }).eq("aluno_id", b.aluno).select());
+      recusado(await p.from("avisos").insert({ academia_id: B.id, titulo: "Invasor" }).select());
+      for (const t of ["avisos", "treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
       assert.equal(await retrato("B"), antes);
     });
   }
@@ -152,7 +158,7 @@ describe("cada papel mexe só no que é dele", () => {
     recusado(await P.profA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-03-01", valor_centavos: 1 }).select());
   });
   test("um aluno não vê treino, série nem mensalidade de outro aluno", async () => {
-    for (const t of TABELAS) assert.deepEqual(ok(await P.alunoA2.from(t).select("*")), [], t);
+    for (const t of TABELAS.filter((t) => t !== "avisos")) assert.deepEqual(ok(await P.alunoA2.from(t).select("*")), [], t);
     recusado(await P.alunoA2.from("series_feitas").insert(serie(T.A, { aluno_id: M.alunoA2.id, numero: 3 })).select());
   });
   test("aluno não monta treino nem dá baixa na própria mensalidade", async () => {
@@ -161,6 +167,18 @@ describe("cada papel mexe só no que é dele", () => {
     recusado(await P.alunoA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-03-01", valor_centavos: 1 }).select());
     recusado(await P.alunoA.from("fichas").update({ valor_centavos: 1 }).eq("aluno_id", T.A.aluno).select());
     recusado(await P.alunoA.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("aluno_id", T.A.aluno).select());
+  });
+  test("só o dono publica avisos, e a equipe não vê as preferências do aluno", async () => {
+    for (const quem of ["profA", "alunoA"]) {
+      recusado(await P[quem].from("avisos").insert({ academia_id: A.id, titulo: "X" }).select());
+      recusado(await P[quem].from("avisos").delete().eq("academia_id", A.id).select());
+      assert.equal(ok(await P[quem].from("avisos").select("titulo")).length, 1);
+    }
+    for (const quem of ["donoA", "profA"]) assert.deepEqual(ok(await P[quem].from("preferencias").select("*")), []);
+  });
+  test("histórico soma séries e quilos do dia", async () => {
+    const [s] = ok(await P.alunoA.rpc("sessoes", { p_aluno: T.A.aluno }));
+    assert.deepEqual([Number(s.series), Number(s.quilos), s.treino_id], [1, 960, T.A.treino]);
   });
   test("aluno não inventa série de outro dia", async () => {
     assert.equal((await P.alunoA.from("series_feitas").insert(serie(T.A, { numero: 3, dia: "2026-01-01" }))).error?.code, "42501");
@@ -173,7 +191,7 @@ describe("cada papel mexe só no que é dele", () => {
   test("visitante vê só a marca da academia, pelas funções liberadas", async () => {
     const v = novo(), m = ok(await v.rpc("marca_publica", { p_slug: A.slug }));
     assert.deepEqual(Object.keys(m[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
-    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
+    for (const [f, a] of [["evolucao", { p_aluno: T.A.aluno }], ["sessoes", { p_aluno: T.A.aluno }], ["mensalidades", { p_academia: A.id }], ["recebido_no_mes", { p_academia: A.id }], ["ultimos_treinos", { p_academia: A.id }], ["resumo_academias", {}], ["salvar_treino", { p_academia: A.id, p_aluno: T.A.aluno, p_treino: null, p_nome: "x", p_itens: [ITEM] }]])
       assert.equal((await v.rpc(f, a)).error?.code, "42501", f);
   });
   test("editar o treino guarda o histórico do aluno", async () => {

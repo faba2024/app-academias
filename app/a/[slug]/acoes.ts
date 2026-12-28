@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { acesso, UUID } from "@/lib/dados";
+import { acesso, preferenciasDo, UUID } from "@/lib/dados";
 import { admin, criarLogin, renovarSenha } from "@/lib/admin";
 import { hoje, numero } from "@/lib/formato";
 import { EXERCICIOS } from "@/lib/exercicios";
@@ -34,6 +34,26 @@ export async function marcarSerie(slug: string, s: Serie): Promise<Retorno> {
   if (antes.data.length) return { ok: "Salvo" };
   const { error } = await sb.from("series_feitas").insert({ academia_id: academia.id, aluno_id: membro, item_id: s.item, treino_id: s.treino, exercicio: s.exercicio, numero: s.numero, ...valores });
   return error && error.code !== "23505" ? falha("marcar série", error) : { ok: "Salvo" };
+}
+async function prefere(slug: string, mudanca: { meta_semanal?: number; favoritos?: string[] }): Promise<Retorno> {
+  const { academia, membro, sb } = await acesso(slug, "aluno");
+  const antes = await sb.from("preferencias").update(mudanca).eq("aluno_id", membro).select("aluno_id");
+  if (antes.error) return falha("mudar preferências", antes.error);
+  if (!antes.data.length) {
+    const { error } = await sb.from("preferencias").insert({ aluno_id: membro, academia_id: academia.id, ...mudanca });
+    if (error) return falha("criar preferências", error);
+  }
+  atualiza(slug);
+  return { ok: "Salvo" };
+}
+export async function mudarMeta(slug: string, meta: number): Promise<Retorno> {
+  return Number.isInteger(meta) && meta >= 1 && meta <= 7 ? prefere(slug, { meta_semanal: meta }) : { erro: TENTE };
+}
+export async function favoritar(slug: string, exercicio: string, sim: boolean): Promise<Retorno> {
+  const { membro } = await acesso(slug, "aluno");
+  if (!EXERCICIOS.some((e) => e.id === exercicio)) return { erro: TENTE };
+  const { favoritos } = await preferenciasDo(membro);
+  return prefere(slug, { favoritos: [...favoritos.filter((f) => f !== exercicio), ...(sim ? [exercicio] : [])] });
 }
 export async function chamar(slug: string, exercicio: string | null): Promise<Retorno> {
   const { academia, membro, sb } = await acesso(slug, "aluno");
@@ -152,4 +172,24 @@ export async function novaSenha(slug: string, id: string, _: Retorno): Promise<R
   const r = await renovarSenha(m.data.usuario_id);
   if (r.erro !== undefined) return { erro: r.erro };
   return { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await endereco(slug) } };
+}
+
+/* ---------- avisos ---------- */
+export async function criarAviso(slug: string, _: Retorno, d: FormData): Promise<Retorno> {
+  const { academia, sb } = await acesso(slug, "dono");
+  const titulo = texto(d, "titulo"), corpo = texto(d, "texto"), ate = texto(d, "ate");
+  if (!titulo || titulo.length > 80 || corpo.length > 500) return { erro: "Escreva um título de até 80 letras e um texto de até 500." };
+  if (ate && (!/^\d{4}-\d{2}-\d{2}$/.test(ate) || ate < hoje())) return { erro: "Escolha uma data de hoje em diante." };
+  const { error } = await sb.from("avisos").insert({ academia_id: academia.id, titulo, texto: corpo, ate: ate || null });
+  if (error) return falha("criar aviso", error);
+  atualiza(slug);
+  return { ok: "Aviso publicado para os alunos." };
+}
+export async function tirarAviso(slug: string, id: string): Promise<Retorno> {
+  const { academia, sb } = await acesso(slug, "dono");
+  if (!UUID.test(id)) return { erro: TENTE };
+  const { error } = await sb.from("avisos").delete().eq("id", id).eq("academia_id", academia.id);
+  if (error) return falha("tirar aviso", error);
+  atualiza(slug);
+  return { ok: "Aviso retirado." };
 }

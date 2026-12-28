@@ -3,6 +3,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { supabase } from "./supabase";
 import type { CoresAcademia } from "./cores";
+import { hoje } from "./formato";
 
 export type Fonte = "barlow" | "nunito" | "archivo" | "rubik";
 export type Papel = "dono" | "professor" | "aluno";
@@ -132,3 +133,20 @@ export const marcaDe = cache(async (slug: string) => {
   const sb = await supabase();
   return (certo(await sb.rpc("marca_publica", { p_slug: slug })) as Marca[])[0] ?? null;
 });
+
+export type Sessao = { dia: string; treino_id: string | null; treino: string | null; series: number; quilos: number; inicio: string | null; fim: string | null };
+export async function sessoesDo(alunoId: string) {
+  const sb = await supabase();
+  return (certo(await sb.rpc("sessoes", { p_aluno: alunoId })) as Sessao[]).map((s) => ({ ...s, series: Number(s.series), quilos: Number(s.quilos) }));
+}
+export type Preferencias = { meta_semanal: number; favoritos: string[] };
+export async function preferenciasDo(alunoId: string) {
+  const sb = await supabase();
+  return (certo(await sb.from("preferencias").select("meta_semanal,favoritos").eq("aluno_id", alunoId).maybeSingle()) as Preferencias | null) ?? { meta_semanal: 3, favoritos: [] };
+}
+export type Aviso = { id: string; titulo: string; texto: string; ate: string | null; criado_em: string };
+/** Avisos ainda valendo, do mais novo para o mais antigo. */
+export async function avisosDa(academiaId: string) {
+  const sb = await supabase();
+  return certo(await sb.from("avisos").select("id,titulo,texto,ate,criado_em").eq("academia_id", academiaId).or(`ate.is.null,ate.gte.${hoje()}`).order("criado_em", { ascending: false }).limit(20)) as Aviso[];
+}

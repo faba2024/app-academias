@@ -72,6 +72,8 @@ for (const [email, , slug] of PESSOAS.filter((p) => p[3] === "aluno")) {
     ok(await sb.from("series_feitas").insert(feitas));
   }
 }
+const AVISOS = { vulcao: ["Horário de fim de ano", "Dia 31 abrimos das 7h às 12h. Dia 1º ficamos fechados e voltamos no dia 2, às 6h."], mare: ["Aula de alongamento", "Toda quarta, às 19h, com a professora Ana. É só chegar."] };
+for (const [slug, [titulo, texto]] of Object.entries(AVISOS)) if (idDa[slug] && !ok(await sb.from("avisos").select("id").eq("academia_id", idDa[slug]).limit(1)).length) ok(await sb.from("avisos").insert({ academia_id: idDa[slug], titulo, texto }));
 console.log("Pronto. Contas criadas, todas com a senha que você colocou em SENHA_EXEMPLOS:\n");
 console.log("  sistema@app.example  (dono do sistema)");
 for (const [email, nome, slug, papel] of PESSOAS) console.log(`  ${email}  (${papel}, ${nome}, ${slug})`);

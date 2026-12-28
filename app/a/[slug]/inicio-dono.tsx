@@ -51,6 +51,7 @@ export async function InicioDono({ academia }: { academia: Academia }) {
           ))}</ul> : <p className="suave">Todos treinaram nos últimos 10 dias.</p>}
         </section>
       </div>
+      <div className="aviso"><p><strong>Avisos para os alunos</strong><br /><span className="suave">Feriado, horário novo ou evento aparecem no início do app deles.</span></p><Link className="botao simples" href={`${base}/avisos`}>Ver avisos</Link></div>
     </>
   );
 }

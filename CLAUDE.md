@@ -39,9 +39,12 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
   - Mensalidade: `fichas` e `pagamentos`. O professor não vê. A conta de atraso é a função `mensalidades` no banco.
   - Marca: `app/tema.ts` e `lib/cores.ts`. Entrada, ícone e manifesto por academia em `app/marca/[slug]/`. Antes do login só saem nome, logo e cores (`marca_publica`, `logo_publica`).
   - Senha provisória: aparece uma vez para a recepção; `eu()` manda para `/senha` até a pessoa criar a dela.
-  - Fotos das listas: `public/fotos/`, tiradas do 4D por `ferramentas/miniaturas.mjs`. Refaça quando um exercício mudar.
+  - Fotos: `public/fotos/`, tiradas do 4D dentro de uma academia montada em 3D por `ferramentas/fotografar.mjs` (`<id>.webp` e `capa-<grupo>.webp`). Refaça quando um exercício mudar.
   - Chamados: a tela da equipe confere a cada 10 segundos e só avisa com o app aberto.
-- Visual: siga `referencia/telas/`. Listas com linha fina e foto do 4D; caixa preenchida só para o que pede ação. Nada de cartões empilhados, degradê, emoji ou ícone de enfeite.
+- App do aluno (refeito em 28/12/2026, a pedido do Fabricio, que achou o anterior feio e com poucas opções):
+  - `inicio-aluno.tsx` (semana, próximo treino, avisos), `treinos/` (lista, detalhe e `fazer`, a tela de treinar), `evolucao/` (calendário, conquistas, gráficos), `ferramentas/` (cronômetro e anilhas), `exercicios/` com favoritos, `conta/` com meta da semana.
+  - Banco: `preferencias` (só o próprio aluno vê), `avisos` (o dono escreve, todos leem) e a função `sessoes` (histórico por dia). Contas de treino em `lib/treinos.ts`.
+- Visual: foto grande com texto por cima (`Capa`) para o que abre a tela, um botão principal por tela, ícones de linha em `app/icones.tsx` sempre com nome. Nada de emoji, enfeite sem função ou foto que não seja do 4D.
 
 ## Tecnologia
 - Next.js (App Router) com TypeScript, Supabase (login, banco, arquivos) e Vercel.

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { acesso, eu, fichasDa, mensalidadesDa, pagamentosDo } from "@/lib/dados";
+import { acesso, eu, fichasDa, mensalidadesDa, pagamentosDo, preferenciasDo } from "@/lib/dados";
 import { diaMes, nomeMes, reais } from "@/lib/formato";
 import { sair, trocarSenha } from "@/app/acoes";
 import { Moldura } from "@/app/moldura";
 import { Formulario } from "@/app/pecas";
+import { Meta } from "./meta";
 
-export const metadata: Metadata = { title: "Conta" };
+export const metadata: Metadata = { title: "Perfil" };
 const PAPEL = { dono: "Dono da academia", professor: "Professor", aluno: "Aluno" };
 export default async function Conta({ params }: { params: Promise<{ slug: string }> }) {
   const { academia, papel, nome, membro } = await acesso((await params).slug), aluno = papel === "aluno";
-  const [{ email }, mensalidades, fichas, pagamentos] = await Promise.all([eu(), aluno ? mensalidadesDa(academia.id) : null, aluno ? fichasDa(academia.id) : null, aluno ? pagamentosDo(membro) : []]);
+  const [{ email }, mensalidades, fichas, pagamentos, pref] = await Promise.all([eu(), aluno ? mensalidadesDa(academia.id) : null, aluno ? fichasDa(academia.id) : null, aluno ? pagamentosDo(membro) : [], aluno ? preferenciasDo(membro) : null]);
   const m = mensalidades?.get(membro), f = fichas?.get(membro);
   return (
     <Moldura academia={academia} papel={papel}>
-      <div className="abre"><h1>{nome}</h1><p className="suave">{PAPEL[papel]}. {email}</p></div>
+      <div className="pessoa"><i aria-hidden="true">{nome.trim().split(/\s+/).filter((_, i, l) => !i || i === l.length - 1).map((p) => p[0]).join("").toUpperCase()}</i><div><h1>{nome}</h1><p className="suave">{PAPEL[papel]}. {email}</p></div></div>
+      {pref && <section><h2>Meta da semana</h2><p className="suave">Quantos dias você quer treinar por semana?</p><Meta slug={academia.slug} atual={pref.meta_semanal} /></section>}
       {m && f && (
         <section>
           <h2>Mensalidade</h2>

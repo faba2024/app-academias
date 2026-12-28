@@ -1,47 +1,72 @@
 import Link from "next/link";
-import { certo, evolucaoDo, treinosDo, type Academia } from "@/lib/dados";
-import { supabase } from "@/lib/supabase";
-import { EXERCICIOS } from "@/lib/exercicios";
-import { diasDesde, hoje, primeiro } from "@/lib/formato";
-import { Foto } from "@/app/foto";
-import { Execucao, type Feita } from "./execucao";
+import { avisosDa, preferenciasDo, sessoesDo, treinosDo, type Academia } from "@/lib/dados";
+import { diaMes, diasDesde, hoje, plural, primeiro } from "@/lib/formato";
+import { capaDe, capaDoGrupo, gruposDe, minutosDe, segunda, sequencia, seriesDe, soma, toneladas } from "@/lib/treinos";
+import { GRUPOS } from "@/lib/exercicios";
+import { Capa } from "@/app/foto";
+import { Icone } from "@/app/icones";
+import { ChamarProfessor } from "@/app/chamados";
+import { proximoTreino } from "./proximo";
 
-export async function InicioAluno({ academia, nome, membro, escolhido }: { academia: Academia; nome: string; membro: string; escolhido?: string }) {
-  const sb = await supabase(), base = `/a/${academia.slug}`;
-  const [treinos, pontos, series] = await Promise.all([
-    treinosDo(membro), evolucaoDo(membro),
-    sb.from("series_feitas").select("item_id,treino_id,dia,numero,reps,carga").eq("aluno_id", membro).order("dia", { ascending: false }).limit(300),
-  ]);
-  const feitas = certo(series) as { item_id: string; treino_id: string; dia: string; numero: number; reps: number | null; carga: number | null }[];
-  if (!treinos.length) return (
-    <>
-      <div className="abre"><h1>Oi, {primeiro(nome)}</h1><p className="suave">Seu professor ainda não montou o seu treino.</p></div>
-      <div className="vazio"><Foto id="agachamento" tam={220} /><p>Enquanto isso, veja em 4D como usar cada aparelho.</p><Link className="botao" href={`${base}/exercicios`}>Ver exercícios</Link></div>
-    </>
-  );
-  // Sugere o treino já começado hoje; se não houver, o que está parado há mais tempo.
-  const ultimo = new Map<string, string>();
-  for (const f of feitas) if (f.treino_id && !ultimo.has(f.treino_id)) ultimo.set(f.treino_id, f.dia);
-  const dia = hoje();
-  const treino = treinos.find((t) => t.id === escolhido) ?? treinos.find((t) => ultimo.get(t.id) === dia)
-    ?? [...treinos].sort((a, b) => (ultimo.get(a.id) ?? "").localeCompare(ultimo.get(b.id) ?? ""))[0];
-  const cargas: Record<string, number> = {};
-  for (const p of pontos) if (p.carga !== null) cargas[p.exercicio] = Number(p.carga);
-  const deHoje: Feita[] = feitas.filter((f) => f.dia === dia && f.item_id).map((f) => ({ item: f.item_id, numero: f.numero, reps: f.reps, carga: f.carga === null ? null : Number(f.carga) }));
-  const quando = ultimo.get(treino.id), dias = quando ? diasDesde(quando) : null;
+const LETRAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+export async function InicioAluno({ academia, nome, membro }: { academia: Academia; nome: string; membro: string }) {
+  const base = `/a/${academia.slug}`, dia = hoje();
+  const [treinos, sessoes, pref, avisos] = await Promise.all([treinosDo(membro), sessoesDo(membro), preferenciasDo(membro), avisosDa(academia.id)]);
+  const dias = new Set(sessoes.map((s) => s.dia)), inicio = segunda(dia), semana = LETRAS.map((l, i) => ({ l, d: soma(inicio, i) }));
+  const feitos = semana.filter((s) => dias.has(s.d)).length, seguidas = sequencia(dias, pref.meta_semanal, dia);
+  const hora = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/Sao_Paulo" }));
+  const { treino, ultimo } = proximoTreino(treinos, sessoes, dia);
+  const hojeFeitas = treino ? sessoes.find((s) => s.dia === dia && s.treino_id === treino.id)?.series ?? 0 : 0, total = treino ? seriesDe(treino.itens) : 0;
+  const quando = treino && ultimo.get(treino.id), mes = sessoes.filter((s) => s.dia > soma(dia, -30));
   return (
-    <>
-      {treinos.length > 1 && (
-        <nav className="abas" aria-label="Seus treinos">
-          {treinos.map((t) => <Link key={t.id} href={`${base}?t=${t.id}`} aria-current={t.id === treino.id ? "true" : undefined}>{t.nome}</Link>)}
-        </nav>
-      )}
-      <div className="abre">
-        <h1>{treino.nome}</h1>
-        <p className="suave">Montado por {treino.montado_por}. {dias === null ? "Primeira vez neste treino." : dias === 0 ? "Você já começou hoje." : `Última vez há ${dias} ${dias === 1 ? "dia" : "dias"}.`}</p>
+    <div className="casa">
+      <div className="oi">
+        <div><h1>{hora < 12 && hora >= 5 ? "Bom dia" : hora < 18 && hora >= 12 ? "Boa tarde" : "Boa noite"}, {primeiro(nome)}</h1>
+          <p className="suave">{feitos >= pref.meta_semanal ? "Meta da semana batida." : feitos ? `Faltam ${pref.meta_semanal - feitos} para a meta da semana.` : "Vamos começar a semana?"}</p></div>
+        {seguidas > 0 && <p className="chama"><Icone nome="chama" tam={22} /><b>{seguidas}</b><span>{seguidas === 1 ? "semana na meta" : "semanas na meta"}</span></p>}
       </div>
-      <Execucao key={`${treino.id}-${dia}`} slug={academia.slug} treino={treino.id} feitas={deHoje} cargas={cargas}
-        itens={treino.itens.map((i) => ({ ...i, carga: i.carga === null ? null : Number(i.carga), nome: EXERCICIOS.find((e) => e.id === i.exercicio)?.nome ?? i.exercicio }))} />
-    </>
+      <section className="semana" aria-label={`Semana: ${feitos} de ${pref.meta_semanal} treinos`}>
+        <ol>{semana.map((s) => <li key={s.d} className={`${dias.has(s.d) ? "foi" : ""} ${s.d === dia ? "hoje" : ""}`}><span>{s.l}</span><i>{dias.has(s.d) ? <Icone nome="certo" tam={18} /> : Number(s.d.slice(8))}</i></li>)}</ol>
+      </section>
+      {treino ? (
+        <Capa nome={capaDe(treino.itens)} classe="principal" ja>
+          <p className="capa-olho">{hojeFeitas ? "Treino de hoje" : quando ? `Próximo treino, feito há ${plural(diasDesde(quando), "dia", "dias")}` : "Próximo treino"}</p>
+          <h2><Link className="cobre" href={`${base}/treinos/${treino.id}`}>{treino.nome}</Link></h2>
+          <p>{plural(treino.itens.length, "exercício", "exercícios")}, cerca de {minutosDe(treino.itens)} min</p>
+          <Link className="botao" href={`${base}/treinos/${treino.id}/fazer`}><Icone nome="play" tam={20} />{hojeFeitas >= total ? "Rever treino" : hojeFeitas ? `Continuar, ${hojeFeitas} de ${total} séries` : "Começar treino"}</Link>
+        </Capa>
+      ) : (
+        <Capa nome="entrada" classe="principal" ja>
+          <h2>Seu treino está a caminho</h2><p>O professor ainda não montou o seu treino. Enquanto isso, veja em 4D como usar cada aparelho.</p>
+          <Link className="botao" href={`${base}/exercicios`}>Ver exercícios</Link>
+        </Capa>
+      )}
+      <div className="casa-lado">
+        {avisos.length > 0 && <section className="mural"><h2><Icone nome="aviso" />Avisos</h2>{avisos.slice(0, 3).map((a) => <article key={a.id}><strong>{a.titulo}</strong>{a.texto && <p>{a.texto}</p>}<small className="suave">{diaMes(new Date(a.criado_em).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }))}</small></article>)}</section>}
+        <dl className="placar">
+          <div><dt>treinos em 30 dias</dt><dd>{new Set(mes.map((s) => s.dia)).size}</dd></div>
+          <div><dt>séries</dt><dd>{mes.reduce((s, x) => s + x.series, 0)}</dd></div>
+          <div><dt>levantados</dt><dd>{toneladas(mes.reduce((s, x) => s + x.quilos, 0))}</dd></div>
+        </dl>
+        {treinos.length > 1 && (
+          <section>
+            <div className="titulo"><h2>Outros treinos</h2><Link href={`${base}/treinos`}>Ver todos</Link></div>
+            <ul className="trilho">{treinos.filter((t) => t.id !== treino?.id).map((t) => <li key={t.id}><Link href={`${base}/treinos/${t.id}`}><Capa nome={capaDe(t.itens)} classe="media"><h3>{t.nome}</h3><p>{gruposDe(t.itens).slice(0, 2).join(" e ")}, {minutosDe(t.itens)} min</p></Capa></Link></li>)}</ul>
+          </section>
+        )}
+        <section>
+          <div className="titulo"><h2>Aprenda em 4D</h2><Link href={`${base}/exercicios`}>Ver tudo</Link></div>
+          <ul className="trilho">{GRUPOS.map((g) => <li key={g} className="curto"><Link href={`${base}/exercicios?grupo=${encodeURIComponent(g)}`}><Capa nome={capaDoGrupo(g)} classe="pequena"><h3>{g}</h3></Capa></Link></li>)}</ul>
+        </section>
+        <section>
+          <h2>Na academia</h2>
+          <div className="atalhos">
+            <Link href={`${base}/ferramentas`}><Icone nome="relogio" />Cronômetro</Link>
+            <Link href={`${base}/ferramentas#anilhas`}><Icone nome="anilha" />Montar a barra</Link>
+          </div>
+        </section>
+        <ChamarProfessor slug={academia.slug} exercicio={null} />
+      </div>
+    </div>
   );
 }
