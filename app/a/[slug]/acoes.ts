@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { acesso, preferenciasDo, UUID } from "@/lib/dados";
 import { admin, criarLogin, renovarSenha } from "@/lib/admin";
 import { hoje, numero } from "@/lib/formato";
-import { linkDoApp } from "@/lib/site";
+import { linkDaEquipe, linkDoApp } from "@/lib/site";
 import { EXERCICIOS } from "@/lib/exercicios";
 import type { Retorno } from "@/app/pecas";
 
@@ -132,7 +132,7 @@ export async function cadastrar(slug: string, papel: "aluno" | "professor", _: R
     if (error) { falha("criar ficha", error); aviso = "O acesso foi criado, mas a mensalidade não foi salva. Abra o aluno e preencha de novo."; }
   }
   atualiza(slug);
-  return { erro: aviso, acesso: { nome, email, senha: login.senha, endereco: await linkDoApp(slug), telefone: lida?.ficha?.telefone ?? undefined } };
+  return { erro: aviso, acesso: { nome, email, senha: login.senha, endereco: await (papel === "professor" ? linkDaEquipe : linkDoApp)(slug), telefone: lida?.ficha?.telefone ?? undefined } };
 }
 export async function salvarFicha(slug: string, aluno: string, _: Retorno, d: FormData): Promise<Retorno> {
   const { academia, sb } = await acesso(slug, "dono");
@@ -179,12 +179,12 @@ export async function mudarAtivo(slug: string, id: string, ativo: boolean, _: Re
 export async function novaSenha(slug: string, id: string, _: Retorno): Promise<Retorno> {
   const { academia, sb } = await acesso(slug, "dono");
   // Lê com o login do dono: o banco só devolve gente da academia dele.
-  const m = await sb.from("membros").select("nome,usuario_id").eq("id", id).eq("academia_id", academia.id).in("papel", ["aluno", "professor"]).maybeSingle();
+  const m = await sb.from("membros").select("nome,usuario_id,papel").eq("id", id).eq("academia_id", academia.id).in("papel", ["aluno", "professor"]).maybeSingle();
   if (m.error) return falha("ler cadastro", m.error);
   if (!m.data) return { erro: TENTE };
   const r = await renovarSenha(m.data.usuario_id);
   if (r.erro !== undefined) return { erro: r.erro };
-  return { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await linkDoApp(slug) } };
+  return { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await (m.data.papel === "professor" ? linkDaEquipe : linkDoApp)(slug) } };
 }
 
 /* ---------- avisos ---------- */

@@ -60,7 +60,7 @@ export async function InicioDono({ academia, nome }: { academia: Academia; nome:
         <section>
           <h2>Atalhos</h2>
           <div className="atalhos">
-            <Link href={`${base}/divulgar`}><Icone nome="celular" />App dos alunos: link e QR Code</Link>
+            <Link href={`${base}/divulgar`}><Icone nome="celular" />Apps da academia: links e QR Code</Link>
             <Link href={`${base}/avisos`}><Icone nome="aviso" />Avisos para os alunos</Link>
             <Link href={`${base}/exercicios/qr`}><Icone nome="qr" />QR Codes dos aparelhos</Link>
           </div>

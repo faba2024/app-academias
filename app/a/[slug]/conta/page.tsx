@@ -33,7 +33,7 @@ export default async function Conta({ params }: { params: Promise<{ slug: string
       <section>
         <h2>Instalar no celular</h2>
         <p>Deixe o app da {academia.nome} com ícone na tela do celular.</p>
-        <Link className="botao simples" href={`/baixar/${academia.slug}`}>Ver como instalar</Link>
+        <Link className="botao simples" href={`/baixar/${academia.slug}${papel === "aluno" ? "" : "/equipe"}`}>Ver como instalar</Link>
       </section>
       <section>
         <h2>Trocar a senha</h2>

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { eu, UUID } from "@/lib/dados";
 import { admin, criarLogin, renovarSenha } from "@/lib/admin";
-import { linkDoApp } from "@/lib/site";
+import { linkDaEquipe } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import type { Retorno } from "@/app/pecas";
 
@@ -27,7 +27,7 @@ export async function salvarAcademia(id: string | null, _: Retorno, d: FormData)
   } else {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 40) return { erro: "No endereço, use só letras sem acento, números e hífen." };
     const r = await sb.from("academias").insert({ ...valores, slug }).select("id").single();
-    if (r.error) return r.error.code === "23505" ? { erro: "Já existe uma academia com esse endereço. Escolha outro." } : falha("criar academia", r.error);
+    if (r.error) return r.error.code === "23505" ? { erro: "Já existe uma academia com esse endereço, ativa ou removida. Escolha outro." } : falha("criar academia", r.error);
     alvo = r.data.id;
   }
   if (logo) {
@@ -39,11 +39,13 @@ export async function salvarAcademia(id: string | null, _: Retorno, d: FormData)
   if (!id) redirect(`/sistema/${slug}`);
   return { ok: "Academia salva." };
 }
-export async function mudarSituacao(id: string, situacao: "ativa" | "bloqueada", _: Retorno): Promise<Retorno> {
+export async function mudarSituacao(id: string, situacao: "ativa" | "bloqueada" | "removida", _: Retorno): Promise<Retorno> {
   const sb = await sistema();
+  if (!["ativa", "bloqueada", "removida"].includes(situacao)) return { erro: TENTE };
   const { error } = await sb.from("academias").update({ situacao }).eq("id", id).select("id").single();
   if (error) return falha("mudar situação", error);
   revalidatePath("/", "layout");
+  if (situacao === "removida") redirect("/sistema");
   return { ok: "Salvo" };
 }
 export async function criarDono(id: string, slug: string, _: Retorno, d: FormData): Promise<Retorno> {
@@ -56,7 +58,7 @@ export async function criarDono(id: string, slug: string, _: Retorno, d: FormDat
   const { error } = await sb.from("membros").insert({ academia_id: id, usuario_id: login.id, nome, papel: "dono" });
   if (error) { await admin().auth.admin.deleteUser(login.id); return falha("criar dono", error); }
   revalidatePath("/sistema", "layout");
-  return { acesso: { nome, email, senha: login.senha, endereco: await linkDoApp(slug) } };
+  return { acesso: { nome, email, senha: login.senha, endereco: await linkDaEquipe(slug) } };
 }
 export async function novaSenhaDono(membro: string, slug: string, _: Retorno): Promise<Retorno> {
   const sb = await sistema();
@@ -64,5 +66,5 @@ export async function novaSenhaDono(membro: string, slug: string, _: Retorno): P
   if (m.error) return falha("ler dono", m.error);
   if (!m.data) return { erro: TENTE };
   const r = await renovarSenha(m.data.usuario_id);
-  return r.erro !== undefined ? { erro: r.erro } : { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await linkDoApp(slug) } };
+  return r.erro !== undefined ? { erro: r.erro } : { acesso: { nome: m.data.nome, email: r.email, senha: r.senha, endereco: await linkDaEquipe(slug) } };
 }

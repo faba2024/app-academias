@@ -6,8 +6,9 @@ import { Moldura } from "../moldura";
 
 export const metadata: Metadata = { title: "Academias" };
 export default async function Sistema() {
-  const { academias, donos, contas } = await todasAcademias();
-  const alunos = [...contas.values()].reduce((s, c) => s + Number(c.alunos), 0), bloqueadas = academias.filter((a) => a.situacao === "bloqueada").length;
+  const { academias: todas, donos, contas } = await todasAcademias();
+  const academias = todas.filter((a) => a.situacao !== "removida"), removidas = todas.filter((a) => a.situacao === "removida");
+  const alunos = academias.reduce((s, a) => s + Number(contas.get(a.id)?.alunos ?? 0), 0), bloqueadas = academias.filter((a) => a.situacao === "bloqueada").length;
   return (
     <Moldura largo>
       <div className="abre-lado"><div className="abre"><h1>{plural(academias.length, "academia", "academias")}</h1><p className="suave">{plural(alunos, "aluno ativo", "alunos ativos")} no total{bloqueadas ? `, ${plural(bloqueadas, "academia bloqueada", "academias bloqueadas")}` : ""}.</p></div>
@@ -24,6 +25,8 @@ export default async function Sistema() {
           </Link></li>
         );
       })}</ul> : <p className="suave">Nenhuma academia ainda. Cadastre a primeira com logo e cores.</p>}
+      {removidas.length > 0 && <section><h2>Removidas</h2><ul className="lista">{removidas.map((a) => <li key={a.id}><Link href={`/sistema/${a.slug}`}>{a.nome}<span className="suave">Ver e trazer de volta</span></Link></li>)}</ul></section>}
+      <section><h2>Este app no seu celular</h2><p className="suave">Instale na tela inicial para criar e remover academias de onde estiver.</p><Link className="botao simples" href="/painel">Instalar no celular</Link></section>
     </Moldura>
   );
 }

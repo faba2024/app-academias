@@ -288,13 +288,14 @@ describe("o que deve funcionar funciona", () => {
     try { assert.deepEqual(await membrosVistos("profA"), []); }
     finally { ok(await admin.from("membros").update({ ativo: true }).eq("id", M.profA.id)); }
   });
-  test("academia bloqueada perde o acesso, mas não os dados", async () => {
-    ok(await P.sistema.from("academias").update({ situacao: "bloqueada" }).eq("id", B.id).select().single());
+  for (const situacao of ["bloqueada", "removida"]) test(`academia ${situacao} perde o acesso, mas não os dados`, async () => {
+    ok(await P.sistema.from("academias").update({ situacao }).eq("id", B.id).select().single());
     try {
       assert.deepEqual(await membrosVistos("donoB"), lista("donoB"));
       for (const quem of ["donoB", "profB", "alunoB"]) for (const t of TABELAS) assert.deepEqual(ok(await P[quem].from(t).select("*")), [], `${quem} ${t}`);
       assert.deepEqual(ok(await P.donoB.from("membros").update({ nome: "X" }).eq("id", M.alunoB.id).select()), []);
       assert.equal(ok(await admin.from("membros").select("id").eq("academia_id", B.id)).length, 3);
+      assert.equal(ok(await P.alunoA.rpc("marca_publica", { p_slug: B.slug })).length, situacao === "removida" ? 0 : 1);
     } finally { ok(await P.sistema.from("academias").update({ situacao: "ativa" }).eq("id", B.id).select().single()); }
     assert.equal((await membrosVistos("donoB")).length, 3);
   });

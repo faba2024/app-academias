@@ -9,7 +9,7 @@ export type Fonte = "barlow" | "nunito" | "archivo" | "rubik";
 export type Papel = "dono" | "professor" | "aluno";
 export type Academia = CoresAcademia & {
   id: string; nome: string; slug: string; logo_url: string | null;
-  fonte: Fonte; cantos: number; situacao: "ativa" | "bloqueada";
+  fonte: Fonte; cantos: number; situacao: "ativa" | "bloqueada" | "removida";
 };
 export type Membro = { id: string; academia_id: string; usuario_id: string; nome: string; papel: Papel; ativo: boolean; criado_em: string };
 
@@ -53,7 +53,7 @@ export async function minhaAcademia(slug: string) {
 /** Igual, mas exige academia liberada e um dos papéis. Toda tela e toda ação começa por aqui. */
 export async function acesso(slug: string, ...papeis: Papel[]) {
   const a = await minhaAcademia(slug);
-  if (a.academia.situacao === "bloqueada") redirect(`/a/${slug}`);
+  if (a.academia.situacao !== "ativa") redirect(`/a/${slug}`);
   if (papeis.length && !papeis.includes(a.papel)) notFound();
   return { ...a, sb: await supabase() };
 }

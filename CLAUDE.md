@@ -48,6 +48,8 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
 - Telas da equipe (refeitas em 28/12/2026): `inicio-dono.tsx` e `inicio-professor.tsx` usam `hoje.tsx` (treinaram hoje, treinando agora, movimento). O dinheiro só aparece para o dono.
   - Números prontos no banco: `movimento`, `treinos_de_hoje` e `recebido_por_mes`. "Treinando agora" é quem marcou série nos últimos 30 minutos e não terminou.
   - Pessoas aparecem com as iniciais (`Iniciais` em `app/foto.tsx`): o app não guarda foto de ninguém.
+- São três apps instaláveis, com ícones separados: `/painel` (dono do sistema), `/baixar/[slug]/equipe` (dono, professor e personal) e `/baixar/[slug]` (alunos). O código é um só; muda o manifesto, o ícone e a tela de entrada (`?equipe=1`).
+- Remover academia: `situacao = 'removida'`. Some da lista e do público, ninguém entra, os dados ficam e dá para trazer de volta. Nunca apague a linha.
 - App dos alunos: `/baixar/[slug]` é a página pública que o aluno abre pelo link ou QR Code. A equipe acha o link, o WhatsApp e o cartaz em `/a/[slug]/divulgar`; o dono do sistema, em `/sistema/[slug]`. Todo link que sai do app usa `lib/site.ts`, porque só o domínio principal abre sem login da Vercel.
 - Cadastro pelo aluno: `/cadastro/[slug]` (público) pede nome, nascimento e senha. Cria o aluno e uma linha em `cadastros`, e ele entra direto, sem liberação da academia (decisão do Fabricio em 28/12/2026). Limite de 80 cadastros por dia em cada academia.
   - Ele entra com o nome: `lib/login.ts` transforma o nome em um e-mail interno `.invalid`, por academia.

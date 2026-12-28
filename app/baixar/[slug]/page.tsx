@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marcaDe } from "@/lib/dados";
-import { site } from "@/lib/site";
+import { linkDoApp, site } from "@/lib/site";
 import { Instalavel } from "@/app/instalavel";
+import { PortaDoApp } from "@/app/porta-app";
 import { tema } from "@/app/tema";
-import { Instalar } from "./instalar";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -21,19 +21,10 @@ export default async function Baixar(p: Props) {
   return (
     <div className="tela porta" style={tema(m)}>
       <Instalavel marca={m} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div className="porta-foto"><img src="/fotos/capa-entrada.webp" alt="" width={960} height={1200} /></div>
-      <main className="porta-lado baixar">
-        <div className="abre">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="icone-app" src={`/marca/${m.slug}/icone`} alt="" width={72} height={72} />
-          <h1>{m.nome}</h1>
-          <p className="suave">Instale o app: seu treino, os exercícios em 4D e o professor a um toque.</p>
-        </div>
-        <Instalar />
+      <PortaDoApp icone={`/marca/${m.slug}/icone`} nome={m.nome} texto="Instale o app: seu treino, os exercícios em 4D e o professor a um toque." link={await linkDoApp(m.slug)}>
         <Link className="botao" href={`/cadastro/${m.slug}`}>Criar meu cadastro</Link>
         <Link className="botao simples" href={`/a/${m.slug}`} prefetch={false}>Já tenho cadastro</Link>
-      </main>
+      </PortaDoApp>
     </div>
   );
 }

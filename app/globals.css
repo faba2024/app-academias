@@ -442,3 +442,4 @@ details[open] > summary { margin-bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .lembrete { display: grid; gap: 12px; }
+.qr-porta { background: #fff; padding: 16px; border-radius: 12px; margin-top: 18px; width: fit-content; }

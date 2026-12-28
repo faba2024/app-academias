@@ -60,11 +60,11 @@ export function Marca({ id, inicial }: { id: string | null; inicial: TipoMarca }
         <div className="tela aparelho" style={tema(m)} inert>
           <div className="marca">{/* eslint-disable-next-line @next/next/no-img-element */}{m.logo_url && <img src={m.logo_url} alt="" />}<span>{m.nome || "Nome da academia"}</span></div>
           <div className="abre"><h1>Costas e bíceps</h1><p className="suave">Montado por Marcos</p></div>
-          <div className="progresso"><p><span>Séries feitas</span><span>2 de 4</span></p><progress value={2} max={4} aria-hidden="true" /></div>
+          <div className="progresso"><p>2 de 4 séries feitas</p><progress value={2} max={4} aria-hidden="true" /></div>
           <section className="agora">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <div className="agora-topo"><img className="foto" src="/fotos/puxada-frontal.webp" alt="" style={{ width: 96, height: 96 }} /><div><h2>Puxada frontal</h2><p className="suave">4 séries de 12</p></div></div>
-            <ol className="series">{[40, 45].map((kg, n) => <li key={kg} className={n ? undefined : "feita"}><span>Série {n + 1}</span><span>12 reps</span><span>{kg} kg</span><button type="button" aria-pressed={!n} aria-label="Feita"><svg width="20" height="20" viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 5" /></svg></button></li>)}</ol>
+            <ol className="series">{[40, 45].map((kg, n) => <li key={kg} className={n ? undefined : "feita"}><b>{n + 1}</b><span>12 reps</span><span>{kg} kg</span><button type="button" aria-pressed={!n} aria-label="Feita"><svg width="20" height="20" viewBox="0 0 16 16"><path d="M3 8.5l3.4 3.4L13 5" /></svg></button></li>)}</ol>
           </section>
           <span className="botao">Próximo: Remada baixa</span>
         </div>

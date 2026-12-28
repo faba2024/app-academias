@@ -12,7 +12,7 @@ export default async function Equipe({ params }: { params: Promise<{ slug: strin
   const professores = (await membrosDa(academia.id)).filter((m) => m.papel === "professor");
   return (
     <Moldura academia={academia} papel={papel} largo>
-      <div className="abre"><h1>Equipe</h1><p className="suave">Professores montam treinos e atendem os chamados. Eles não veem telefone nem mensalidade dos alunos.</p></div>
+      <div className="abre"><h1>Equipe</h1><p className="suave">Cadastre aqui os professores e o personal. Eles montam treinos e atendem os chamados. Eles não veem telefone nem mensalidade dos alunos.</p></div>
       <div className="colunas">
         <section>
           <h2>Professores</h2>

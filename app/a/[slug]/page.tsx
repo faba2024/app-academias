@@ -7,7 +7,7 @@ import { InicioProfessor } from "./inicio-professor";
 
 export default async function Inicio({ params }: { params: Promise<{ slug: string }> }) {
   const { academia, papel, nome, membro } = await minhaAcademia((await params).slug);
-  if (academia.situacao === "bloqueada") return <Pausada academia={academia} papel={papel} />;
+  if (academia.situacao !== "ativa") return <Pausada academia={academia} papel={papel} />;
   return (
     <Moldura academia={academia} papel={papel} largo>
       {papel === "aluno" ? <InicioAluno academia={academia} nome={nome} membro={membro} />

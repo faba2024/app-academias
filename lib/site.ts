@@ -8,3 +8,5 @@ export async function site() {
 }
 /** Link que a academia entrega para os alunos instalarem o app. */
 export const linkDoApp = async (slug: string) => `${await site()}/baixar/${slug}`;
+/** Link para o personal, o professor e o dono instalarem o app da equipe. */
+export const linkDaEquipe = async (slug: string) => `${await site()}/baixar/${slug}/equipe`;
