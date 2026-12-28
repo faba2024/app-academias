@@ -5,6 +5,7 @@ import { destinoSeguro } from "@/lib/destino";
 import { createClient } from "@supabase/supabase-js";
 import { ambiente } from "@/lib/ambiente";
 import { admin } from "@/lib/admin";
+import { emailDoNome } from "@/lib/login";
 import type { Retorno } from "./pecas";
 
 export type EstadoEntrada = { erro: string; email: string } | null;
@@ -12,12 +13,16 @@ export type EstadoEntrada = { erro: string; email: string } | null;
 export async function entrar(_: EstadoEntrada, dados: FormData): Promise<EstadoEntrada> {
   const email = String(dados.get("email") ?? "").trim().toLowerCase();
   const senha = String(dados.get("senha") ?? "");
-  if (!email || !senha) return { erro: "Preencha o e-mail e a senha.", email };
+  if (!email || !senha) return { erro: "Preencha o nome e a senha.", email };
+  // Quem se cadastrou sozinho entra com o nome. O nome só vale dentro da academia do link.
+  const slug = destinoSeguro(dados.get("volta"))?.split("/")[2];
+  if (!email.includes("@") && !slug) return { erro: "Para entrar com o nome, abra o link ou o QR Code da sua academia.", email };
+  const login = email.includes("@") ? email : emailDoNome(email, slug!);
 
   const sb = await supabase();
-  const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+  const { error } = await sb.auth.signInWithPassword({ email: login, password: senha });
   if (error) {
-    if (error.code === "invalid_credentials") return { erro: "E-mail ou senha incorretos.", email };
+    if (error.code === "invalid_credentials") return { erro: "Nome, e-mail ou senha incorretos.", email };
     if (error.status === 429) return { erro: "Muitas tentativas. Espere alguns minutos e tente de novo.", email };
     console.error("Falha no login:", error.code, error.status);
     return { erro: "Não foi possível entrar agora. Confira a internet e tente de novo.", email };

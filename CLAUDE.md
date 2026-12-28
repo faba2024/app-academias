@@ -49,6 +49,9 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
   - Números prontos no banco: `movimento`, `treinos_de_hoje` e `recebido_por_mes`. "Treinando agora" é quem marcou série nos últimos 30 minutos e não terminou.
   - Pessoas aparecem com as iniciais (`Iniciais` em `app/foto.tsx`): o app não guarda foto de ninguém.
 - App dos alunos: `/baixar/[slug]` é a página pública que o aluno abre pelo link ou QR Code. A equipe acha o link, o WhatsApp e o cartaz em `/a/[slug]/divulgar`; o dono do sistema, em `/sistema/[slug]`. Todo link que sai do app usa `lib/site.ts`, porque só o domínio principal abre sem login da Vercel.
+- Cadastro pelo aluno: `/cadastro/[slug]` (público) pede nome, nascimento e senha. Cria o membro inativo e uma linha em `cadastros`; a equipe libera em `pedidos.tsx` (função `responder_cadastro`). Até lá a pessoa fica em `/espera` e o banco não mostra nada.
+  - Ele entra com o nome: `lib/login.ts` transforma o nome em um e-mail interno `.invalid`, por academia.
+  - Peso e altura: `medidas`, em `/a/[slug]/medidas`. Dado de saúde: opcional, com autorização, só para maiores de 18 anos, e só o próprio aluno lê. O início lembra uma vez por mês; "Agora não" adia 30 dias (`preferencias.medidas_adiadas`).
 - Visual: foto grande com texto por cima (`Capa`) para o que abre a tela, um botão principal por tela, ícones de linha em `app/icones.tsx` sempre com nome. Nada de emoji, enfeite sem função ou foto que não seja do 4D.
 
 ## Tecnologia
@@ -60,7 +63,7 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
 1. **Dados separados por academia.** Toda tabela de academia tem `academia_id` e RLS ligado. Teste que a academia A não lê nem altera nada da B.
 2. A chave `service_role` do Supabase nunca vai para o navegador nem para o Git. Segredos ficam em `.env.local`.
 3. Academia bloqueada por atraso perde o acesso, mas **nunca os dados**.
-4. Colete só o necessário do aluno. Não peça dados de saúde, CPF ou foto sem o Fabricio decidir isso.
+4. Colete só o necessário do aluno. Não peça dados de saúde, CPF ou foto sem o Fabricio decidir isso. Decidido em 28/12/2026: data de nascimento no cadastro, e peso e altura opcionais.
 5. Nenhum movimento ou texto de exercício foi revisado por profissional de educação física. Mantenha o aviso na tela e um campo de aprovação (`aprovado_por`, `aprovado_em`) por exercício.
 6. Dados de exemplo usam academias fictícias (Academia Vulcão, Studio Maré), nunca nomes reais.
 7. Não prometa na interface o que não funciona. Botão sem função não entra.

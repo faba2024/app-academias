@@ -7,8 +7,8 @@ export function Formulario({ volta }: { volta: string | null }) {
   return (
     <form action={acao} className="ficha">
       {volta && <input type="hidden" name="volta" value={volta} />}
-      <label>E-mail
-        <input name="email" type="email" autoComplete="username" autoCapitalize="none" required defaultValue={estado?.email} key={estado?.email} />
+      <label>{volta ? "Nome e sobrenome, ou e-mail" : "E-mail"}
+        <input name="email" type="text" inputMode={volta ? "text" : "email"} autoComplete="username" autoCapitalize="none" required defaultValue={estado?.email} key={estado?.email} />
       </label>
       <label>Senha
         <input name="senha" type="password" autoComplete="current-password" required />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { acesso, eu, fichasDa, mensalidadesDa, pagamentosDo, preferenciasDo } from "@/lib/dados";
 import { diaMes, nomeMes, reais } from "@/lib/formato";
+import { comoEntra, entraPorNome } from "@/lib/login";
 import { sair, trocarSenha } from "@/app/acoes";
 import { Iniciais } from "@/app/foto";
 import { Moldura } from "@/app/moldura";
@@ -16,8 +17,9 @@ export default async function Conta({ params }: { params: Promise<{ slug: string
   const m = mensalidades?.get(membro), f = fichas?.get(membro);
   return (
     <Moldura academia={academia} papel={papel}>
-      <div className="pessoa"><Iniciais nome={nome} /><div><h1>{nome}</h1><p className="suave">{PAPEL[papel]}. {email}</p></div></div>
+      <div className="pessoa"><Iniciais nome={nome} /><div><h1>{nome}</h1><p className="suave">{PAPEL[papel]}{entraPorNome(email) ? `. Entra com o nome ${comoEntra(email)}` : `. ${email}`}</p></div></div>
       {pref && <section><h2>Meta da semana</h2><p className="suave">Quantos dias você quer treinar por semana?</p><Meta slug={academia.slug} atual={pref.meta_semanal} /></section>}
+      {aluno && <section><h2>Peso e altura</h2><p className="suave">Opcional, para acompanhar sua evolução. Só você vê.</p><Link className="botao simples" href={`/a/${academia.slug}/medidas`}>Abrir</Link></section>}
       {m && f && (
         <section>
           <h2>Mensalidade</h2>

@@ -15,7 +15,7 @@ const atualiza = (slug: string) => revalidatePath(`/a/${slug}`, "layout");
 const texto = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
 
 /* ---------- aluno ---------- */
-async function prefere(slug: string, mudanca: { meta_semanal?: number; favoritos?: string[] }): Promise<Retorno> {
+async function prefere(slug: string, mudanca: { meta_semanal?: number; favoritos?: string[]; medidas_adiadas?: string }): Promise<Retorno> {
   const { academia, membro, sb } = await acesso(slug, "aluno");
   const antes = await sb.from("preferencias").update(mudanca).eq("aluno_id", membro).select("aluno_id");
   if (antes.error) return falha("mudar preferências", antes.error);
@@ -47,7 +47,52 @@ export async function cancelarChamado(slug: string): Promise<Retorno> {
   return error ? falha("cancelar chamado", error) : { ok: "Cancelado" };
 }
 
+/** Peso e altura: um registro por dia. O banco recusa menor de idade e não mostra para mais ninguém. */
+export async function salvarMedida(slug: string, inicio: boolean, _: Retorno, d: FormData): Promise<Retorno> {
+  const { academia, membro, sb } = await acesso(slug, "aluno");
+  const peso = numero(texto(d, "peso")), t = texto(d, "altura").replace(",", "."), lida = t ? Number(t) : null;
+  const altura = lida === null ? null : Math.round(lida < 3 ? lida * 100 : lida);
+  if (!peso || peso < 25 || peso > 350) return { erro: "Confira o peso, como 72,5." };
+  if (altura !== null && !(altura >= 100 && altura <= 230)) return { erro: "Confira a altura em centímetros, como 175." };
+  const ja = await sb.from("medidas").select("id").eq("aluno_id", membro).limit(1);
+  if (ja.error) return falha("ler medidas", ja.error);
+  if (!ja.data.length && d.get("aceite") !== "on") return { erro: "Marque a autorização para guardar seu peso e sua altura." };
+  const antes = await sb.from("medidas").update({ peso, altura }).eq("aluno_id", membro).eq("dia", hoje()).select("id");
+  if (antes.error) return falha("corrigir medida", antes.error);
+  if (!antes.data.length) {
+    const { error } = await sb.from("medidas").insert({ academia_id: academia.id, aluno_id: membro, peso, altura });
+    if (error) return falha("anotar medida", error);
+  }
+  atualiza(slug);
+  if (inicio) redirect(`/a/${slug}`);
+  return { ok: "Anotado." };
+}
+export async function pularMedidas(slug: string): Promise<Retorno> {
+  const r = await prefere(slug, { medidas_adiadas: hoje() });
+  if (r?.erro) return r;
+  redirect(`/a/${slug}`);
+}
+export async function apagarMedidas(slug: string): Promise<Retorno> {
+  const { membro, sb } = await acesso(slug, "aluno");
+  const { error } = await sb.from("medidas").delete().eq("aluno_id", membro);
+  if (error) return falha("apagar medidas", error);
+  atualiza(slug);
+  return { ok: "Apagado" };
+}
+
 /* ---------- professor e dono ---------- */
+export async function responderCadastro(slug: string, aluno: string, aceita: boolean, _: Retorno): Promise<Retorno> {
+  const { sb } = await acesso(slug, "professor", "dono");
+  const { data, error } = await sb.rpc("responder_cadastro", { p_aluno: aluno, p_aceita: aceita });
+  // 42501: outra pessoa da equipe já respondeu este pedido. A lista se atualiza.
+  if (error && error.code !== "42501") return falha("responder cadastro", error);
+  if (!error && !aceita) {
+    const r = await admin().auth.admin.deleteUser(data as string);
+    if (r.error) console.error("Falha ao apagar login recusado:", r.error.code);
+  }
+  atualiza(slug);
+  return { ok: "Respondido" };
+}
 export async function atender(slug: string, id: string): Promise<Retorno> {
   const { academia, sb } = await acesso(slug, "professor", "dono");
   const { error } = await sb.from("chamados").update({ atendido_em: new Date().toISOString() }).eq("id", id).eq("academia_id", academia.id);

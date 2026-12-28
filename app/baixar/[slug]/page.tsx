@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marcaDe } from "@/lib/dados";
+import { site } from "@/lib/site";
 import { Instalavel } from "@/app/instalavel";
 import { tema } from "@/app/tema";
 import { Instalar } from "./instalar";
@@ -11,7 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 const marca = async ({ params }: Props) => { const { slug } = await params; return /^[a-z0-9-]{1,40}$/.test(slug) ? marcaDe(slug) : null; };
 export async function generateMetadata(p: Props): Promise<Metadata> {
   const m = await marca(p);
-  return m ? { title: `App ${m.nome}`, description: "Veja seu treino, aprenda cada exercício em 4D e chame o professor pelo celular.", openGraph: { title: `App ${m.nome}`, description: "Seu treino e os exercícios em 4D no celular.", images: [`/marca/${m.slug}/icone`] } } : {};
+  return m ? { metadataBase: new URL(await site()), title: `App ${m.nome}`, description: "Veja seu treino, aprenda cada exercício em 4D e chame o professor pelo celular.", openGraph: { title: `App ${m.nome}`, description: "Seu treino e os exercícios em 4D no celular.", images: [`/marca/${m.slug}/icone`] } } : {};
 }
 
 /** Página pública que o aluno abre pelo link ou pelo QR Code da academia. Não mostra dado de ninguém. */
@@ -30,8 +31,8 @@ export default async function Baixar(p: Props) {
           <p className="suave">Instale o app: seu treino, os exercícios em 4D e o professor a um toque.</p>
         </div>
         <Instalar />
-        <Link className="botao simples" href={`/a/${m.slug}`} prefetch={false}>Entrar sem instalar</Link>
-        <p className="suave nota">O e-mail e a senha você recebe na recepção.</p>
+        <Link className="botao" href={`/cadastro/${m.slug}`}>Criar meu cadastro</Link>
+        <Link className="botao simples" href={`/a/${m.slug}`} prefetch={false}>Já tenho cadastro</Link>
       </main>
     </div>
   );

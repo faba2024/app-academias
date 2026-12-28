@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { acesso, alunoDa, evolucaoDo, fichasDa, mensalidadesDa, pagamentosDo, sessoesDo, treinosDo } from "@/lib/dados";
-import { diaMes, diasDesde, hoje, nomeMes, plural, primeiro, reais, zap } from "@/lib/formato";
+import { acesso, alunoDa, evolucaoDo, fichasDa, mensalidadesDa, nascimentoDo, pagamentosDo, sessoesDo, treinosDo } from "@/lib/dados";
+import { diaMes, diasDesde, hoje, idade, nomeMes, plural, primeiro, reais, zap } from "@/lib/formato";
 import { capaDe, duracao, minutosDe, nomeDe, soma, toneladas } from "@/lib/treinos";
 import { Capa, Iniciais } from "@/app/foto";
 import { Icone } from "@/app/icones";
@@ -15,13 +15,13 @@ export const metadata: Metadata = { title: "Aluno" };
 export default async function PaginaAluno({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params, { academia, papel } = await acesso(slug, "professor", "dono"), dono = papel === "dono";
   const aluno = await alunoDa(academia.id, id), base = `/a/${slug}/alunos`;
-  const [treinos, pontos, sessoes, fichas, mensalidades, pagamentos] = await Promise.all([treinosDo(id), evolucaoDo(id), sessoesDo(id), dono ? fichasDa(academia.id) : null, dono ? mensalidadesDa(academia.id) : null, dono ? pagamentosDo(id) : []]);
+  const [treinos, pontos, sessoes, fichas, mensalidades, pagamentos, nascimento] = await Promise.all([treinosDo(id), evolucaoDo(id), sessoesDo(id), dono ? fichasDa(academia.id) : null, dono ? mensalidadesDa(academia.id) : null, dono ? pagamentosDo(id) : [], nascimentoDo(id)]);
   const m = mensalidades?.get(id), mes = m?.primeiro_aberto, tel = fichas?.get(id)?.telefone, trinta = sessoes.filter((s) => s.dia > soma(hoje(), -30)), sem = sessoes.length ? diasDesde(sessoes[0].dia) : null;
   return (
     <Moldura academia={academia} papel={papel} largo>
       <Link className="voltar" href={base}>Todos os alunos</Link>
       <div className="abre-lado">
-        <div className="pessoa"><Iniciais nome={aluno.nome} /><div><h1>{aluno.nome}</h1><p className="suave">{aluno.ativo ? `Aluno desde ${nomeMes(aluno.criado_em)} de ${aluno.criado_em.slice(0, 4)}` : "Sem acesso ao app. O histórico continua guardado."}</p></div></div>
+        <div className="pessoa"><Iniciais nome={aluno.nome} /><div><h1>{aluno.nome}</h1><p className="suave">{aluno.ativo ? `Aluno desde ${nomeMes(aluno.criado_em)} de ${aluno.criado_em.slice(0, 4)}${nascimento ? `, ${idade(nascimento)} anos` : ""}` : "Sem acesso ao app. O histórico continua guardado."}</p></div></div>
         <div className="fila"><Link className="botao" href={`${base}/${id}/treino`}><Icone nome="mais" tam={20} />Montar treino</Link>
           {tel && <a className="botao simples" target="_blank" rel="noreferrer" href={zap(tel, `Oi, ${primeiro(aluno.nome)}! Aqui é da ${academia.nome}.`)}><Icone nome="conversa" tam={20} />WhatsApp</a>}</div>
       </div>

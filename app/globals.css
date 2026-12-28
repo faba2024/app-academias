@@ -347,8 +347,13 @@ details[open] > summary { margin-bottom: 10px; }
 .cartaz-app small { font-size: 15px; overflow-wrap: anywhere; }
 .divulga-acoes { display: grid; gap: 12px; }
 .baixar { display: grid; gap: 18px; }
-.porta:has(.baixar) .porta-foto { height: 30vh; height: 30svh; }
+.porta:has(.baixar) .porta-foto, .curta .porta-foto { height: 30vh; height: 30svh; }
 .divulga-acoes { order: -1; }
+.largo-todo { width: 100%; margin-top: 12px; }
+.aceite { display: flex !important; gap: 12px; align-items: flex-start; min-height: 44px; font-weight: 400; }
+.aceite input { width: 26px; height: 26px; flex: none; accent-color: var(--destaque); }
+.pedidos > li { display: grid; gap: 12px; padding: 14px 0; }
+.pedidos small { display: block; }
 .passos { list-style: decimal; margin: 10px 0 0; padding-left: 26px; display: grid; gap: 8px; }
 .qr svg { display: block; width: 100%; height: auto; }
 .cartoes p, .cartoes small { font-size: 15px; }
@@ -359,7 +364,7 @@ details[open] > summary { margin-bottom: 10px; }
 @media (min-width: 861px) {
   .so-celular { display: none !important; }
   .divulga-acoes { order: 0; }
-  .porta:has(.baixar) .porta-foto { height: 100vh; }
+  .porta:has(.baixar) .porta-foto, .curta .porta-foto { height: 100vh; }
   .divulga { grid-template-columns: minmax(0, 420px) minmax(0, 420px); }
   .salva { bottom: 0; margin: 0; padding: 14px 0; }
   .miolo { gap: 36px; padding-top: 24px; }
@@ -438,3 +443,4 @@ details[open] > summary { margin-bottom: 10px; }
   .cena { position: sticky; top: 16px; height: min(76vh, 720px); margin: 0; border-radius: var(--cantos); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.lembrete { display: grid; gap: 12px; }

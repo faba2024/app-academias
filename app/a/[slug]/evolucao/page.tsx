@@ -47,6 +47,7 @@ export default async function MinhaEvolucao({ params, searchParams }: { params: 
           {musculos.length > 0 && <section><h2>Músculos em 30 dias</h2><ul className="fatias">{musculos.map(([g, n]) => <li key={g}><span>{g}</span><span>{plural(n, "série", "séries")}</span><i style={{ ["--p" as string]: `${(n / maior) * 100}%` }} /></li>)}</ul></section>}
         </div>
       </div>
+      <section><div className="titulo"><h2>Peso e altura</h2><Link href={`${base}/medidas`}>Abrir</Link></div><p className="suave">Opcional, para acompanhar junto com as cargas. Só você vê.</p></section>
       <section><h2>Cargas por exercício</h2><Evolucao pontos={pontos} /></section>
     </Moldura>
   );

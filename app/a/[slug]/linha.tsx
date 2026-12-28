@@ -14,13 +14,13 @@ export function Linha({ nome, pontos }: { nome: string; pontos: { dia: string; c
   };
   return (
     <div className="grafico">
-      <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`Carga de ${nome}: de ${quilos(c[0])} para ${quilos(c[c.length - 1])}`} onPointerMove={acha} onPointerDown={acha} onPointerLeave={() => setEm(null)}>
+      <svg viewBox={`0 0 ${L} ${A}`} role="img" aria-label={`${nome}: de ${quilos(c[0])} para ${quilos(c[c.length - 1])}`} onPointerMove={acha} onPointerDown={acha} onPointerLeave={() => setEm(null)}>
         {em !== null && <line x1={x(em)} x2={x(em)} y1={0} y2={A} />}
         <polyline points={pontos.map((_, i) => `${x(i)},${y(i)}`).join(" ")} />
         <circle cx={x(alvo)} cy={y(alvo)} r={5} />
       </svg>
       <p className="suave"><span>{em === null ? `${diaMes(pontos[0].dia)}: ${quilos(c[0])}` : " "}</span><span>{diaMes(pontos[alvo].dia)}: {quilos(c[alvo])}</span></p>
-      <details><summary>Ver todas as cargas</summary><table><tbody>{[...pontos].reverse().map((p) => <tr key={p.dia}><th scope="row">{diaMes(p.dia)}</th><td>{quilos(p.carga)}</td></tr>)}</tbody></table></details>
+      <details><summary>Ver todos os números</summary><table><tbody>{[...pontos].reverse().map((p) => <tr key={p.dia}><th scope="row">{diaMes(p.dia)}</th><td>{quilos(p.carga)}</td></tr>)}</tbody></table></details>
     </div>
   );
 }

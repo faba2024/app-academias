@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { eu } from "@/lib/dados";
+import { eu, minhaEspera } from "@/lib/dados";
 import { Moldura } from "./moldura";
 
 export default async function Inicio() {
@@ -8,6 +8,7 @@ export default async function Inicio() {
   if (donoSistema) redirect("/sistema");
   if (vinculos.length === 1) redirect(`/a/${vinculos[0].academias.slug}`);
   if (!vinculos.length) {
+    if ((await minhaEspera()).length) redirect("/espera");
     return (
       <Moldura>
         <h1>Sem academia</h1>

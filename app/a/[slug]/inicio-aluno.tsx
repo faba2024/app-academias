@@ -1,17 +1,22 @@
 import Link from "next/link";
-import { avisosDa, preferenciasDo, sessoesDo, treinosDo, type Academia } from "@/lib/dados";
-import { diaMes, diasDesde, hoje, plural, primeiro, saudacao } from "@/lib/formato";
+import { avisosDa, medidasDo, nascimentoDo, preferenciasDo, sessoesDo, treinosDo, type Academia } from "@/lib/dados";
+import { diaMes, diasDesde, hoje, idade, plural, primeiro, saudacao } from "@/lib/formato";
 import { capaDe, capaDoGrupo, gruposDe, minutosDe, segunda, sequencia, seriesDe, soma, toneladas } from "@/lib/treinos";
 import { GRUPOS } from "@/lib/exercicios";
 import { Capa } from "@/app/foto";
 import { Icone } from "@/app/icones";
 import { ChamarProfessor } from "@/app/chamados";
+import { BotaoAcao } from "@/app/pecas";
+import { pularMedidas } from "./acoes";
 import { proximoTreino } from "./proximo";
 
 const LETRAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 export async function InicioAluno({ academia, nome, membro }: { academia: Academia; nome: string; membro: string }) {
   const base = `/a/${academia.slug}`, dia = hoje();
-  const [treinos, sessoes, pref, avisos] = await Promise.all([treinosDo(membro), sessoesDo(membro), preferenciasDo(membro), avisosDa(academia.id)]);
+  const [treinos, sessoes, pref, avisos, medidas, nascimento] = await Promise.all([treinosDo(membro), sessoesDo(membro), preferenciasDo(membro), avisosDa(academia.id), medidasDo(membro), nascimentoDo(membro)]);
+  // Uma vez por mês, contando da última anotação ou do último "Agora não". Menor de idade não recebe a pergunta.
+  const ultimaMedida = medidas.at(-1), lembrou = [ultimaMedida?.dia, pref.medidas_adiadas].filter((d) => d != null).sort().at(-1);
+  const pedeMedida = (nascimento === null || idade(nascimento) >= 18) && (!lembrou || diasDesde(lembrou) >= 30);
   const dias = new Set(sessoes.map((s) => s.dia)), inicio = segunda(dia), semana = LETRAS.map((l, i) => ({ l, d: soma(inicio, i) }));
   const feitos = semana.filter((s) => dias.has(s.d)).length, seguidas = sequencia(dias, pref.meta_semanal, dia);
   const { treino, ultimo } = proximoTreino(treinos, sessoes, dia);
@@ -41,6 +46,11 @@ export async function InicioAluno({ academia, nome, membro }: { academia: Academ
         </Capa>
       )}
       <div className="casa-lado">
+        {pedeMedida && <section className="painel lembrete">
+          <h2>{ultimaMedida ? "Hora de atualizar seu peso" : "Acompanhe seu peso"}</h2>
+          <p className="suave">{ultimaMedida ? `A última anotação foi em ${diaMes(ultimaMedida.dia)}. Atualize para ver sua evolução do mês.` : "Anote peso e altura uma vez por mês e veja sua evolução junto com as cargas. É opcional, e só você vê."}</p>
+          <div className="fila"><Link className="botao" href={`${base}/medidas`}>Anotar agora</Link><BotaoAcao acao={pularMedidas.bind(null, academia.slug)} nome="Agora não" /></div>
+        </section>}
         {avisos.length > 0 && <section className="mural"><h2><Icone nome="aviso" />Avisos</h2>{avisos.slice(0, 3).map((a) => <article key={a.id}><strong>{a.titulo}</strong>{a.texto && <p>{a.texto}</p>}<small className="suave">{diaMes(new Date(a.criado_em).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }))}</small></article>)}</section>}
         <dl className="placar">
           <div><dt>treinos em 30 dias</dt><dd>{new Set(mes.map((s) => s.dia)).size}</dd></div>

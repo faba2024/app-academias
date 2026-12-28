@@ -1,6 +1,6 @@
 # Como ligar e conferir o app
 
-O app já está publicado: https://app-academias-faba9.vercel.app (o resto deste guia é para rodar no seu computador).
+O app já está publicado: https://app-academias.vercel.app (o resto deste guia é para rodar no seu computador).
 
 ## Roteiro rápido
 1. `aluno@vulcao.example`: toque em **Começar treino**, conclua uma série, veja o descanso contar e toque em **Ver em 4D**. Depois veja **Evolução**.
@@ -31,7 +31,7 @@ Na pasta do projeto, um comando por vez:
     npm run exemplos
     npm run teste
 
-O teste tem que terminar com `pass 44` e `fail 0`.
+O teste tem que terminar com `pass 46` e `fail 0`.
 
 ## 4. No computador
 Rode `npm run dev` e abra http://localhost:3000. Todas as contas usam a senha de `SENHA_EXEMPLOS`:

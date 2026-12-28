@@ -1,20 +1,22 @@
 import Link from "next/link";
-import { comTreino, membrosDa, movimentoDa, ultimosTreinos, type Academia } from "@/lib/dados";
+import { comTreino, membrosDa, movimentoDa, pedidosDa, ultimosTreinos, type Academia } from "@/lib/dados";
 import { plural, primeiro, saudacao } from "@/lib/formato";
 import { Iniciais } from "@/app/foto";
 import { Icone } from "@/app/icones";
 import { Hoje, MovimentoSemanas, TreinandoAgora } from "./hoje";
+import { Pedidos } from "./pedidos";
 import { sumidos } from "./sumidos";
 
 export async function InicioProfessor({ academia, nome }: { academia: Academia; nome: string }) {
   const base = `/a/${academia.slug}`;
-  const [membros, ultimos, tem, movimento] = await Promise.all([membrosDa(academia.id), ultimosTreinos(academia.id), comTreino(academia.id), movimentoDa(academia.id)]);
+  const [membros, ultimos, tem, movimento, pedidos] = await Promise.all([membrosDa(academia.id), ultimosTreinos(academia.id), comTreino(academia.id), movimentoDa(academia.id), pedidosDa(academia.id)]);
   const alunos = membros.filter((m) => m.papel === "aluno" && m.ativo), sem = alunos.filter((a) => !tem.has(a.id)), parados = sumidos(alunos, ultimos).filter((s) => tem.has(s.aluno.id));
   return (
     <div className="casa">
       <div className="oi"><div><h1>{saudacao()}, {primeiro(nome)}</h1><p className="suave">{sem.length ? `${plural(sem.length, "aluno espera", "alunos esperam")} treino.` : "Todos os alunos têm treino."} Os chamados aparecem no topo.</p></div></div>
       <Hoje movimento={movimento}><Link className="botao" href={`${base}/alunos`}><Icone nome="alunos" tam={20} />Ver alunos</Link></Hoje>
       <div className="casa-lado">
+        <Pedidos pedidos={pedidos} slug={academia.slug} />
         <TreinandoAgora movimento={movimento} membros={membros} base={base} />
         <section>
           <h2>Sem treino montado</h2>

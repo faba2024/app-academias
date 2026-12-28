@@ -1,25 +1,28 @@
 import Link from "next/link";
-import { comTreino, fichasDa, membrosDa, mensalidadesDa, movimentoDa, recebidoPorMes, ultimosTreinos, type Academia } from "@/lib/dados";
+import { comTreino, fichasDa, membrosDa, mensalidadesDa, movimentoDa, pedidosDa, recebidoPorMes, ultimosTreinos, type Academia } from "@/lib/dados";
 import { diaMes, diasDesde, hoje, nomeMes, plural, primeiro, reais, saudacao, zap } from "@/lib/formato";
 import { soma } from "@/lib/treinos";
 import { Capa, Iniciais } from "@/app/foto";
 import { Icone } from "@/app/icones";
 import { Barras } from "./evolucao/barras";
 import { Hoje, MovimentoSemanas, TreinandoAgora } from "./hoje";
+import { Pedidos } from "./pedidos";
 import { sumidos } from "./sumidos";
 
 export async function InicioDono({ academia, nome }: { academia: Academia; nome: string }) {
   const base = `/a/${academia.slug}`, dia = hoje();
-  const [membros, mensalidades, fichas, ultimos, meses, movimento, tem] = await Promise.all([
-    membrosDa(academia.id), mensalidadesDa(academia.id), fichasDa(academia.id), ultimosTreinos(academia.id), recebidoPorMes(academia.id), movimentoDa(academia.id), comTreino(academia.id),
+  const [membros, mensalidades, fichas, ultimos, meses, movimento, tem, pedidos] = await Promise.all([
+    membrosDa(academia.id), mensalidadesDa(academia.id), fichasDa(academia.id), ultimosTreinos(academia.id), recebidoPorMes(academia.id), movimentoDa(academia.id), comTreino(academia.id), pedidosDa(academia.id),
   ]);
   const alunos = membros.filter((m) => m.papel === "aluno" && m.ativo);
   if (!alunos.length) return (
+    <><Pedidos pedidos={pedidos} slug={academia.slug} />
     <Capa nome="entrada" classe="principal" ja>
       <h1>Comece pelos alunos</h1><p>Cadastre o primeiro aluno e entregue a senha dele no balcão. Depois, o professor monta o treino.</p>
       <Link className="botao" href={`${base}/alunos/novo`}>Cadastrar aluno</Link>
       <Link className="botao simples" href={`${base}/equipe`}>Cadastrar professor</Link>
-    </Capa>
+      <Link className="botao simples" href={`${base}/divulgar`}>Mandar o link para os alunos</Link>
+    </Capa></>
   );
   const atrasados = alunos.flatMap((a) => { const m = mensalidades.get(a.id); return m && m.vencido_desde ? [{ aluno: a, ...m, vencido_desde: m.vencido_desde }] : []; })
     .sort((a, b) => a.vencido_desde.localeCompare(b.vencido_desde));
@@ -43,6 +46,7 @@ export async function InicioDono({ academia, nome }: { academia: Academia; nome:
       <div className="oi"><div><h1>{saudacao()}, {primeiro(nome)}</h1><p className="suave">{plural(alunos.length, "aluno ativo", "alunos ativos")}{semTreino ? `, ${semTreino} sem treino montado` : ""}.</p></div></div>
       <Hoje movimento={movimento}><Link className="botao" href={`${base}/alunos/novo`}><Icone nome="mais" tam={20} />Cadastrar aluno</Link></Hoje>
       <div className="casa-lado">
+        <Pedidos pedidos={pedidos} slug={academia.slug} />
         <TreinandoAgora movimento={movimento} membros={membros} base={base} />
         <section>
           <div className="titulo"><h2>Mensalidades atrasadas</h2>{atrasados.length > 0 && <b className="selo">{reais(devido)}</b>}</div>
