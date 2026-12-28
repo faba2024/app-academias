@@ -27,7 +27,7 @@ const EX=[
  fases:[['Desça','Puxe o ar'],['Empurre','Solte o ar']],
  passos:['Encosto a uns 30 graus e pés firmes no chão.','Comece com os halteres acima do peito.','Desça até a altura do peito, com controle.','Empurre para cima, aproximando os halteres.'],
  erros:[['Cotovelos muito abertos','Força a articulação do ombro.','Traga os cotovelos um pouco para perto do corpo.',['ombro'],'cotR',1],['Peso caindo para a frente','O halter sai da linha do peito.','Mantenha os halteres sempre acima dos cotovelos.',['antebraco'],'maoR',.15]],
- pose(t,e){const S=(s,P)=>P.meio?P.no(V(Motor.J.ombroR.x,Motor.J.ombroR.y,0)):0;return{quadril:V(0,.56),inc:-57,cabeca:8,pe:chao(.42,.24,14),joelho:s=>V(.5,1,.2*s),mao:(s,P)=>{const c=S(s,P);return e===1?c.add(V(mix(.02,.36,t),mix(.62,.30,t),mix(.17,.36,t)*s)):c.add(V(mix(.02,.12,t),mix(.62,.20,t),(e===0?mix(.17,.52,t):mix(.17,.37,t))*s))},cot:s=>e===0?V(-.2,-.5,1*s):V(.55,-1,.6*s),polegar:med}},
+ pose(t,e){const S=(s,P)=>P.no(V(Motor.J.ombroR.x,Motor.J.ombroR.y,0));return{quadril:V(0,.56),inc:-57,cabeca:8,pe:chao(.42,.24,14),joelho:s=>V(.5,1,.2*s),mao:(s,P)=>{const c=S(s,P);return e===1?c.add(V(mix(.02,.36,t),mix(.62,.30,t),mix(.17,.36,t)*s)):c.add(V(mix(.02,.12,t),mix(.62,.20,t),(e===0?mix(.17,.52,t):mix(.17,.37,t))*s))},cot:s=>e===0?V(-.2,-.5,1*s):V(.55,-1,.6*s),polegar:med}},
  monta(k){cadeira(k,V(0,.56),57,.82);halteres(k)}},
 {id:'crucifixo-maquina',g:'Peito',nome:'Crucifixo na máquina',ap:'Peck deck (voador)',dose:[3,12,'60 s'],pr:['peito'],se:['ombro'],trab:'Peito',cam:[1.0,1.15,1.05],
  fases:[['Feche os braços','Solte o ar'],['Abra devagar','Puxe o ar']],

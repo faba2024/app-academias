@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Academia } from "@/lib/dados";
 import { variaveis } from "@/lib/cores";
+import Link from "next/link";
 import { sair } from "./acoes";
 
 const FONTES = {
@@ -17,11 +18,11 @@ export function Moldura({ academia, largo, children }: { academia?: Academia; la
     <div className="tela" style={estilo}>
       <div className={largo ? "miolo largo" : "miolo"}>
         <header className="topo">
-          <div className="marca">
+          <Link className="marca" href={academia ? `/a/${academia.slug}` : "/"}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {academia?.logo_url && <img src={academia.logo_url} alt="" />}
             <span>{academia?.nome ?? "App para academias"}</span>
-          </div>
+          </Link>
           <form action={sair}><button className="botao simples">Sair</button></form>
         </header>
         <main style={{ display: "grid", gap: 24 }}>{children}</main>

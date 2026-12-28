@@ -31,9 +31,62 @@ h2 { font-size: 26px; }
 .painel > .lista:first-child > li:first-child { border-top: 0; }
 .lista strong { font-weight: 600; }
 .lista a { color: inherit; font-weight: 600; min-height: 44px; display: flex; align-items: center; flex: 1; }
-.lista small { display: block; font-size: 15px; }
+.lista small { display: block; font-size: 15px; font-weight: 400; }
+.lista a:has(small) { text-decoration: none; }
 
 form.painel label { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
 form.painel input { height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--suave-painel); border-radius: var(--cantos); background: var(--painel); color: var(--texto-painel); font: 400 17px var(--corpo); }
 .erro { color: #A3161F; font-weight: 600; }
 .entrada { max-width: 420px; padding-top: 12vh; }
+
+a.marca { color: inherit; text-decoration: none; min-height: 44px; }
+a.botao { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.voltar { color: inherit; min-height: 44px; display: inline-flex; align-items: center; justify-self: start; margin-block: -12px; font-weight: 600; }
+.nota { font-size: 15px; max-width: 65ch; }
+
+.filtros { display: grid; gap: 12px; }
+.filtros label { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
+.filtros input { height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--suave-painel); border-radius: var(--cantos); background: var(--painel); color: var(--texto-painel); font: 400 17px var(--corpo); }
+.fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.fila button, .modo button { font: 600 16px var(--corpo); cursor: pointer; touch-action: manipulation; border-radius: var(--cantos); }
+.fila button { min-height: 44px; padding: 0 14px; border: 1px solid var(--suave); background: none; color: var(--texto); }
+.fila button[aria-pressed=true] { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
+
+/* Tela do exercício. Os quadros sobre o 4D têm cor fixa, porque o fundo da cena é sempre o mesmo. */
+.instrutor { display: grid; gap: 20px; }
+/* No celular o corpo fica preso no topo, para continuar à vista enquanto a pessoa lê ou troca de erro. */
+.cena { position: sticky; top: 0; z-index: 1; height: 50vh; height: 50svh; min-height: 330px; overflow: hidden; background: #6F6E6D; margin-inline: -20px; }
+.cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.fase, .reps { position: absolute; top: 12px; pointer-events: none; background: rgba(22, 19, 15, .84); color: #fff; border-radius: var(--cantos); padding: 8px 14px; }
+.fase { left: 12px; max-width: calc(100% - 130px); font: 700 22px/1.1 var(--titulo); }
+.fase small { display: block; font: 400 15px/1.35 var(--corpo); }
+.fase.errada { background: #B3202A; }
+.reps { right: 12px; min-width: 84px; text-align: center; font-weight: 600; line-height: 1.2; }
+.reps b { display: block; font: 700 44px/1 var(--titulo); font-variant-numeric: tabular-nums; }
+.ctl { position: absolute; left: 10px; right: 10px; bottom: 12px; display: flex; gap: 5px; }
+.ctl span { flex: 1; }
+.ctl button { min-height: 44px; padding: 0 9px; border: 0; border-radius: min(var(--cantos), 14px); background: rgba(22, 19, 15, .88); color: #fff; font: 600 15px var(--corpo); cursor: pointer; touch-action: manipulation; }
+.ctl button[aria-pressed=true] { background: #fff; color: #16130F; }
+.cena :focus-visible { outline-color: #fff; }
+.carga { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: #55534F; color: #fff; font-weight: 600; }
+.carga p { max-width: 34ch; }
+.carga i { width: 200px; height: 8px; border-radius: 8px; background: #2E2C2A; overflow: hidden; }
+.carga i::after { content: ""; display: block; height: 100%; width: var(--p); background: #fff; transition: width .3s; }
+.info { display: grid; gap: 20px; align-content: start; }
+.nums { display: flex; gap: 26px; margin: 0; }
+.nums div { display: flex; flex-direction: column-reverse; }
+.nums dd { margin: 0; font: 700 32px/1.05 var(--titulo); }
+.nums dt { color: var(--suave); font-size: 16px; }
+.modo { display: grid; gap: 8px; }
+.modo button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border: 2px solid transparent; background: var(--painel); color: var(--texto-painel); text-align: left; }
+.modo button[aria-pressed=true] { border-color: var(--destaque); }
+.modo svg { flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.txt { display: grid; gap: 10px; }
+.txt ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+@media (max-height: 560px) and (max-width: 860px) { .cena { position: relative; } }
+@media (min-width: 861px) {
+  .instrutor { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .cena { position: sticky; top: 16px; height: min(76vh, 720px); margin: 0; border-radius: var(--cantos); }
+  .miolo:has(.instrutor) { max-width: 1160px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

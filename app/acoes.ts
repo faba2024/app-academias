@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { destinoSeguro } from "@/lib/destino";
 
 export type EstadoEntrada = { erro: string; email: string } | null;
 
@@ -17,7 +18,7 @@ export async function entrar(_: EstadoEntrada, dados: FormData): Promise<EstadoE
     console.error("Falha no login:", error.code, error.status);
     return { erro: "Não foi possível entrar agora. Confira a internet e tente de novo.", email };
   }
-  redirect("/");
+  redirect(destinoSeguro(dados.get("volta")) ?? "/");
 }
 
 export async function sair() {

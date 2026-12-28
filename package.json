@@ -7,12 +7,13 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "next dev",
-    "celular": "next build && next start -H 0.0.0.0",
-    "build": "next build",
-    "vercel-build": "node ferramentas/preparar-banco.mjs && next build",
+    "4d": "node ferramentas/copiar-4d.mjs",
+    "dev": "npm run -s 4d && next dev",
+    "celular": "npm run -s 4d && next build && next start -H 0.0.0.0",
+    "build": "npm run -s 4d && next build",
+    "vercel-build": "node ferramentas/preparar-banco.mjs && npm run build",
     "start": "next start",
-    "tipos": "tsc --noEmit",
+    "tipos": "npm run -s 4d && tsc --noEmit",
     "exemplos": "node --env-file=.env.local ferramentas/criar-exemplos.mjs",
     "teste": "node --env-file=.env.local --test --test-reporter=spec testes/separacao.test.mjs"
   },

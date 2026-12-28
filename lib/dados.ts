@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { supabase } from "./supabase";
 import type { CoresAcademia } from "./cores";
 
@@ -39,6 +39,13 @@ export const eu = cache(async () => {
     vinculos: certo(vinculos) as unknown as (Membro & { academias: Academia })[],
   };
 });
+
+/** Academia do endereço, se a pessoa logada participa. Mesma resposta para academia de outra pessoa e academia que não existe. */
+export async function minhaAcademia(slug: string) {
+  const vinculo = (await eu()).vinculos.find((v) => v.academias.slug === slug);
+  if (!vinculo) notFound();
+  return { academia: vinculo.academias, papel: vinculo.papel, nome: vinculo.nome };
+}
 
 /** Membros da academia que o banco deixa a pessoa logada ver. */
 export async function membrosDa(academiaId: string) {

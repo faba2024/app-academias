@@ -29,6 +29,11 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
   - O navegador nunca fala direto com o Supabase. O app usa só a chave pública; a secreta é só para `npm run exemplos` e `npm run teste`.
   - O dono do sistema não vê professores nem alunos, por privacidade. Toda tabela nova entra no teste de separação.
 
+- Fase 2: catálogo em `/a/<academia>/exercicios` e um endereço por exercício (`/a/<academia>/exercicios/leg-press`, base do QR Code; quem não entrou faz login e volta para ele).
+  - `motor-4d/cena.js` é a cena usada no app (luz, câmera, qualidade que cai sozinha em aparelho fraco). O motor continua em `demo-4d/`.
+  - `ferramentas/copiar-4d.mjs` roda antes de `dev` e `build`: copia o motor para `public/4d/` e gera `lib/exercicios.json`. Não edite esses dois à mão.
+  - Revisão do profissional: `APROVACOES` em `lib/exercicios.ts`. Exercício sem revisão mostra o aviso na tela.
+
 ## Tecnologia
 - Next.js (App Router) com TypeScript, Supabase (login, banco, arquivos) e Vercel.
 - PWA instalável em iPhone e Android, com nome, ícone e cores da academia.

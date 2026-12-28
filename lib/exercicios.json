@@ -1,0 +1,1285 @@
+{
+ "pasta": "/4d/da2f42b6aa",
+ "lista": [
+  {
+   "id": "supino-reto",
+   "grupo": "Peito",
+   "nome": "Supino reto",
+   "aparelho": "Banco com barra",
+   "trabalha": "Peito, tríceps e ombro",
+   "dose": [
+    4,
+    10,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Deite com os olhos embaixo da barra e os pés firmes no chão.",
+    "Segure um pouco além da largura dos ombros.",
+    "Desça até encostar de leve no meio do peito.",
+    "Empurre até quase esticar os braços."
+   ],
+   "erros": [
+    {
+     "nome": "Cotovelos muito abertos",
+     "porque": "Os ombros ficam sobrecarregados.",
+     "corrige": "Deixe os cotovelos a uns 45 a 60 graus do corpo."
+    },
+    {
+     "nome": "Tirar o quadril do banco",
+     "porque": "A lombar dobra e segura o peso.",
+     "corrige": "Glúteos no banco e pés no chão. Diminua a carga."
+    }
+   ]
+  },
+  {
+   "id": "supino-inclinado",
+   "grupo": "Peito",
+   "nome": "Supino inclinado",
+   "aparelho": "Banco inclinado com halteres",
+   "trabalha": "Parte de cima do peito",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Encosto a uns 30 graus e pés firmes no chão.",
+    "Comece com os halteres acima do peito.",
+    "Desça até a altura do peito, com controle.",
+    "Empurre para cima, aproximando os halteres."
+   ],
+   "erros": [
+    {
+     "nome": "Cotovelos muito abertos",
+     "porque": "Força a articulação do ombro.",
+     "corrige": "Traga os cotovelos um pouco para perto do corpo."
+    },
+    {
+     "nome": "Peso caindo para a frente",
+     "porque": "O halter sai da linha do peito.",
+     "corrige": "Mantenha os halteres sempre acima dos cotovelos."
+    }
+   ]
+  },
+  {
+   "id": "crucifixo-maquina",
+   "grupo": "Peito",
+   "nome": "Crucifixo na máquina",
+   "aparelho": "Peck deck (voador)",
+   "trabalha": "Peito",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Ajuste o banco para as mãos ficarem na altura do peito.",
+    "Costas coladas no encosto e cotovelos levemente dobrados.",
+    "Feche os braços como se fosse abraçar.",
+    "Abra devagar até sentir o peito alongar."
+   ],
+   "erros": [
+    {
+     "nome": "Abrir demais",
+     "porque": "O ombro vai além do limite seguro.",
+     "corrige": "Pare quando as mãos estiverem na linha do peito."
+    },
+    {
+     "nome": "Encolher os ombros",
+     "porque": "O pescoço faz a força no lugar do peito.",
+     "corrige": "Ombros para baixo e longe das orelhas."
+    }
+   ]
+  },
+  {
+   "id": "crossover",
+   "grupo": "Peito",
+   "nome": "Crossover",
+   "aparelho": "Polia dupla (cross)",
+   "trabalha": "Peito, parte de baixo",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Fique no meio das polias, um pé à frente.",
+    "Incline um pouco o tronco e dobre de leve os cotovelos.",
+    "Junte as mãos na frente do quadril.",
+    "Volte devagar até a altura do peito."
+   ],
+   "erros": [
+    {
+     "nome": "Dar impulso com o tronco",
+     "porque": "O corpo empurra o peso, e não o peito.",
+     "corrige": "Tronco parado. Contraia o abdômen e diminua a carga."
+    },
+    {
+     "nome": "Encolher os ombros",
+     "porque": "Tensiona o pescoço.",
+     "corrige": "Ombros baixos durante todo o movimento."
+    }
+   ]
+  },
+  {
+   "id": "flexao",
+   "grupo": "Peito",
+   "nome": "Flexão de braço",
+   "aparelho": "Peso do corpo",
+   "trabalha": "Peito, tríceps e abdômen",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Mãos um pouco além da largura dos ombros.",
+    "Corpo em linha reta, da cabeça ao calcanhar.",
+    "Desça até o peito quase tocar o chão.",
+    "Empurre o chão sem perder a linha do corpo."
+   ],
+   "erros": [
+    {
+     "nome": "Quadril caído",
+     "porque": "A lombar afunda e fica pressionada.",
+     "corrige": "Contraia o abdômen e o glúteo o tempo todo."
+    },
+    {
+     "nome": "Quadril para o alto",
+     "porque": "Tira o esforço do peito.",
+     "corrige": "Baixe o quadril até alinhar com os ombros."
+    }
+   ]
+  },
+  {
+   "id": "supino-maquina",
+   "grupo": "Peito",
+   "nome": "Supino na máquina",
+   "aparelho": "Chest press",
+   "trabalha": "Peito e tríceps",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Ajuste o banco para as alças ficarem na altura do peito.",
+    "Costas no encosto e pés no chão.",
+    "Empurre até quase esticar os braços.",
+    "Volte devagar, sem bater os pesos."
+   ],
+   "erros": [
+    {
+     "nome": "Desencostar as costas",
+     "porque": "O tronco empurra no lugar do peito.",
+     "corrige": "Costas coladas no encosto. Contraia o abdômen e diminua a carga."
+    },
+    {
+     "nome": "Encolher os ombros",
+     "porque": "Tensiona o pescoço.",
+     "corrige": "Ombros baixos e longe das orelhas."
+    }
+   ]
+  },
+  {
+   "id": "puxada-frontal",
+   "grupo": "Costas",
+   "nome": "Puxada frontal",
+   "aparelho": "Pulley alto",
+   "trabalha": "Costas e bíceps",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Prenda as coxas embaixo do rolo.",
+    "Segure a barra mais aberta que os ombros.",
+    "Puxe até a parte de cima do peito, levando os cotovelos para baixo.",
+    "Suba devagar até quase esticar os braços."
+   ],
+   "erros": [
+    {
+     "nome": "Puxar atrás da nuca",
+     "porque": "Força o ombro e o pescoço.",
+     "corrige": "Puxe sempre na frente do rosto, até o peito."
+    },
+    {
+     "nome": "Jogar o corpo para trás",
+     "porque": "O balanço faz a força no lugar das costas.",
+     "corrige": "Incline só um pouco e trave o tronco."
+    }
+   ]
+  },
+  {
+   "id": "remada-baixa",
+   "grupo": "Costas",
+   "nome": "Remada baixa",
+   "aparelho": "Polia baixa com triângulo",
+   "trabalha": "Meio das costas e bíceps",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Pés na plataforma e joelhos levemente dobrados.",
+    "Coluna reta e peito aberto.",
+    "Puxe o triângulo até a barriga, com os cotovelos rentes ao corpo.",
+    "Volte esticando os braços, sem curvar as costas."
+   ],
+   "erros": [
+    {
+     "nome": "Costas curvadas",
+     "porque": "A lombar segura todo o peso.",
+     "corrige": "Estufe o peito e mantenha a coluna reta."
+    },
+    {
+     "nome": "Balançar o tronco",
+     "porque": "O impulso rouba o trabalho das costas.",
+     "corrige": "Tronco parado: só os braços se movem."
+    }
+   ]
+  },
+  {
+   "id": "remada-curvada",
+   "grupo": "Costas",
+   "nome": "Remada curvada",
+   "aparelho": "Barra livre",
+   "trabalha": "Costas, bíceps e lombar",
+   "dose": [
+    3,
+    10,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Joelhos levemente dobrados e quadril para trás.",
+    "Incline o tronco com a coluna reta.",
+    "Puxe a barra até perto do umbigo.",
+    "Desça até esticar os braços, sem soltar o tronco."
+   ],
+   "erros": [
+    {
+     "nome": "Costas curvadas",
+     "porque": "A lombar segura o peso em posição fraca.",
+     "corrige": "Peito aberto e coluna reta antes de tirar a barra do chão."
+    },
+    {
+     "nome": "Subir o tronco",
+     "porque": "O impulso do corpo faz a força.",
+     "corrige": "Tronco parado. Só os braços se movem."
+    }
+   ]
+  },
+  {
+   "id": "barra-fixa",
+   "grupo": "Costas",
+   "nome": "Barra fixa",
+   "aparelho": "Barra alta",
+   "trabalha": "Costas e bíceps",
+   "dose": [
+    3,
+    8,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Segure a barra mais aberta que os ombros.",
+    "Contraia o abdômen e cruze os pés atrás.",
+    "Suba até o queixo passar da barra.",
+    "Desça devagar até quase esticar os braços."
+   ],
+   "erros": [
+    {
+     "nome": "Balançar as pernas",
+     "porque": "O embalo tira o esforço das costas.",
+     "corrige": "Corpo firme. Use elástico ou a máquina assistida se precisar."
+    },
+    {
+     "nome": "Subir pela metade",
+     "porque": "O músculo não trabalha por inteiro.",
+     "corrige": "Suba até o queixo passar da barra, mesmo com menos repetições."
+    }
+   ]
+  },
+  {
+   "id": "banco-romano",
+   "grupo": "Costas",
+   "nome": "Extensão lombar",
+   "aparelho": "Banco romano",
+   "trabalha": "Lombar e glúteos",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Apoio logo abaixo do osso do quadril e pés travados.",
+    "Cruze os braços na frente do peito.",
+    "Desça com a coluna reta.",
+    "Suba até o corpo ficar em linha reta."
+   ],
+   "erros": [
+    {
+     "nome": "Passar da linha do corpo",
+     "porque": "A lombar é comprimida no alto.",
+     "corrige": "Pare quando tronco e pernas ficarem alinhados."
+    },
+    {
+     "nome": "Costas curvadas",
+     "porque": "A coluna perde a proteção.",
+     "corrige": "Peito aberto. O movimento vem do quadril."
+    }
+   ]
+  },
+  {
+   "id": "desenvolvimento",
+   "grupo": "Ombros",
+   "nome": "Desenvolvimento",
+   "aparelho": "Banco com encosto e halteres",
+   "trabalha": "Ombros e tríceps",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Costas inteiras no encosto e pés no chão.",
+    "Halteres na altura das orelhas.",
+    "Empurre para cima até quase esticar os braços.",
+    "Desça com controle até a posição inicial."
+   ],
+   "erros": [
+    {
+     "nome": "Arquear a lombar",
+     "porque": "A coluna é pressionada para compensar o peso.",
+     "corrige": "Abdômen firme e costas no encosto. Baixe a carga."
+    },
+    {
+     "nome": "Peso para a frente",
+     "porque": "O ombro trabalha em posição ruim.",
+     "corrige": "Suba em linha reta, com o peso acima da cabeça."
+    }
+   ]
+  },
+  {
+   "id": "elevacao-lateral",
+   "grupo": "Ombros",
+   "nome": "Elevação lateral",
+   "aparelho": "Halteres",
+   "trabalha": "Lateral dos ombros",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Em pé, joelhos soltos e halteres ao lado do corpo.",
+    "Cotovelos levemente dobrados.",
+    "Suba os braços até a altura dos ombros.",
+    "Desça devagar, sem encostar no corpo."
+   ],
+   "erros": [
+    {
+     "nome": "Subir acima do ombro",
+     "porque": "O pescoço assume e o ombro fica apertado.",
+     "corrige": "Pare quando os cotovelos chegarem à altura dos ombros."
+    },
+    {
+     "nome": "Balançar o corpo",
+     "porque": "O embalo levanta o peso por você.",
+     "corrige": "Tronco parado. Se balança, a carga está alta."
+    }
+   ]
+  },
+  {
+   "id": "voador-inverso",
+   "grupo": "Ombros",
+   "nome": "Crucifixo inverso",
+   "aparelho": "Peck deck, de frente para o encosto",
+   "trabalha": "Parte de trás dos ombros",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Sente de frente, com o peito apoiado.",
+    "Braços à frente, na altura dos ombros.",
+    "Abra os braços para trás, juntando as escápulas.",
+    "Volte devagar, sem soltar o peso."
+   ],
+   "erros": [
+    {
+     "nome": "Encolher os ombros",
+     "porque": "O pescoço faz a força.",
+     "corrige": "Ombros longe das orelhas."
+    },
+    {
+     "nome": "Desencostar o peito",
+     "porque": "O tronco dá impulso.",
+     "corrige": "Peito apoiado durante todo o movimento."
+    }
+   ]
+  },
+  {
+   "id": "encolhimento",
+   "grupo": "Ombros",
+   "nome": "Encolhimento",
+   "aparelho": "Halteres",
+   "trabalha": "Trapézio",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Em pé, halteres ao lado do corpo.",
+    "Braços esticados e relaxados.",
+    "Suba os ombros em direção às orelhas.",
+    "Segure 1 segundo e desça devagar."
+   ],
+   "erros": [
+    {
+     "nome": "Dobrar os cotovelos",
+     "porque": "O bíceps puxa o peso.",
+     "corrige": "Braços soltos: só os ombros sobem."
+    },
+    {
+     "nome": "Cabeça para a frente",
+     "porque": "Pressiona o pescoço.",
+     "corrige": "Queixo recolhido e olhar à frente."
+    }
+   ]
+  },
+  {
+   "id": "rosca-direta",
+   "grupo": "Braços",
+   "nome": "Rosca direta",
+   "aparelho": "Barra livre",
+   "trabalha": "Bíceps",
+   "dose": [
+    3,
+    10,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Em pé, joelhos soltos e abdômen firme.",
+    "Segure a barra na largura dos ombros, palmas para a frente.",
+    "Suba a barra mexendo só o antebraço.",
+    "Desça devagar até quase esticar o braço."
+   ],
+   "erros": [
+    {
+     "nome": "Balançar o corpo",
+     "porque": "Tira o trabalho do bíceps e força a lombar.",
+     "corrige": "Trave o tronco. Se só sobe com impulso, a carga está alta."
+    },
+    {
+     "nome": "Cotovelos para a frente",
+     "porque": "O ombro assume o esforço.",
+     "corrige": "Cotovelos colados ao corpo do começo ao fim."
+    }
+   ]
+  },
+  {
+   "id": "rosca-scott",
+   "grupo": "Braços",
+   "nome": "Rosca Scott",
+   "aparelho": "Banco Scott",
+   "trabalha": "Bíceps",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Ajuste o banco para a axila encostar no topo do apoio.",
+    "Apoie o braço inteiro.",
+    "Suba a barra sem tirar os cotovelos do apoio.",
+    "Desça devagar, sem esticar de uma vez."
+   ],
+   "erros": [
+    {
+     "nome": "Tirar os cotovelos do apoio",
+     "porque": "O ombro ajuda e o bíceps trabalha menos.",
+     "corrige": "Braço inteiro apoiado o tempo todo."
+    },
+    {
+     "nome": "Jogar o corpo para trás",
+     "porque": "O tronco puxa o peso.",
+     "corrige": "Peito no apoio. Contraia o abdômen e diminua a carga."
+    }
+   ]
+  },
+  {
+   "id": "rosca-martelo",
+   "grupo": "Braços",
+   "nome": "Rosca martelo",
+   "aparelho": "Halteres",
+   "trabalha": "Bíceps e antebraço",
+   "dose": [
+    3,
+    12,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Em pé, com as palmas viradas uma para a outra.",
+    "Cotovelos colados ao corpo.",
+    "Suba os halteres sem girar o punho.",
+    "Desça devagar até quase esticar."
+   ],
+   "erros": [
+    {
+     "nome": "Balançar o corpo",
+     "porque": "O impulso faz o trabalho.",
+     "corrige": "Trave o tronco e diminua a carga."
+    },
+    {
+     "nome": "Cotovelos para a frente",
+     "porque": "O ombro ajuda demais.",
+     "corrige": "Cotovelos parados ao lado do corpo."
+    }
+   ]
+  },
+  {
+   "id": "triceps-testa",
+   "grupo": "Braços",
+   "nome": "Tríceps testa",
+   "aparelho": "Banco reto e barra",
+   "trabalha": "Tríceps",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Deite com os braços esticados para o teto.",
+    "Dobre só os cotovelos.",
+    "Desça a barra até perto da testa.",
+    "Estique os braços sem mexer os ombros."
+   ],
+   "erros": [
+    {
+     "nome": "Abrir os cotovelos",
+     "porque": "Força o cotovelo e tira o foco do tríceps.",
+     "corrige": "Cotovelos apontados para cima, na largura dos ombros."
+    },
+    {
+     "nome": "Mexer o braço inteiro",
+     "porque": "O peito e o ombro ajudam.",
+     "corrige": "Braço parado: só o antebraço se move."
+    }
+   ]
+  },
+  {
+   "id": "triceps-polia",
+   "grupo": "Braços",
+   "nome": "Tríceps na polia",
+   "aparelho": "Polia alta",
+   "trabalha": "Tríceps",
+   "dose": [
+    3,
+    12,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Em pé, de frente para a polia, cotovelos colados ao corpo.",
+    "Segure a barra com as palmas para baixo.",
+    "Empurre até esticar os braços.",
+    "Volte até o antebraço passar da linha do chão."
+   ],
+   "erros": [
+    {
+     "nome": "Cotovelos para a frente",
+     "porque": "O ombro e as costas ajudam demais.",
+     "corrige": "Cole os cotovelos no corpo. Só o antebraço se move."
+    },
+    {
+     "nome": "Jogar o corpo em cima",
+     "porque": "O peso do corpo empurra a barra.",
+     "corrige": "Tronco quase reto. Contraia o abdômen e diminua a carga."
+    }
+   ]
+  },
+  {
+   "id": "paralelas",
+   "grupo": "Braços",
+   "nome": "Mergulho nas paralelas",
+   "aparelho": "Barras paralelas",
+   "trabalha": "Tríceps e peito",
+   "dose": [
+    3,
+    10,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Braços esticados e ombros longe das orelhas.",
+    "Desça dobrando os cotovelos para trás.",
+    "Pare quando o braço ficar paralelo ao chão.",
+    "Empurre até esticar os braços."
+   ],
+   "erros": [
+    {
+     "nome": "Descer demais",
+     "porque": "O ombro passa do limite seguro.",
+     "corrige": "Pare com o cotovelo a 90 graus."
+    },
+    {
+     "nome": "Encolher os ombros",
+     "porque": "Pressiona o pescoço e a articulação.",
+     "corrige": "Empurre as barras para baixo e alongue o pescoço."
+    }
+   ]
+  },
+  {
+   "id": "agachamento",
+   "grupo": "Pernas",
+   "nome": "Agachamento livre",
+   "aparelho": "Barra nas costas",
+   "trabalha": "Coxas e glúteos",
+   "dose": [
+    4,
+    10,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Barra apoiada no trapézio e pés na largura dos ombros.",
+    "Leve o quadril para trás, como se fosse sentar.",
+    "Desça até a coxa ficar paralela ao chão.",
+    "Suba empurrando o chão com o pé inteiro."
+   ],
+   "erros": [
+    {
+     "nome": "Joelhos para dentro",
+     "porque": "O joelho torce e recebe carga de lado.",
+     "corrige": "Empurre os joelhos na direção da ponta dos pés."
+    },
+    {
+     "nome": "Costas curvadas",
+     "porque": "O peso vai para a lombar.",
+     "corrige": "Peito aberto, olhar à frente e abdômen firme."
+    }
+   ]
+  },
+  {
+   "id": "leg-press",
+   "grupo": "Pernas",
+   "nome": "Leg press 45",
+   "aparelho": "Leg press",
+   "trabalha": "Coxas e glúteos",
+   "dose": [
+    4,
+    12,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Costas e quadril inteiros no encosto.",
+    "Pés na largura do quadril, no meio da plataforma.",
+    "Desça até os joelhos formarem 90 graus.",
+    "Empurre com o pé inteiro, sem travar os joelhos."
+   ],
+   "erros": [
+    {
+     "nome": "Tirar o quadril do banco",
+     "porque": "A lombar enrola e recebe a carga.",
+     "corrige": "Desça só até onde o quadril fica apoiado."
+    },
+    {
+     "nome": "Joelhos para dentro",
+     "porque": "Torce os joelhos com peso alto.",
+     "corrige": "Joelhos na direção da ponta dos pés."
+    }
+   ]
+  },
+  {
+   "id": "hack",
+   "grupo": "Pernas",
+   "nome": "Hack machine",
+   "aparelho": "Hack",
+   "trabalha": "Coxas",
+   "dose": [
+    3,
+    12,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Costas e ombros encostados no apoio.",
+    "Pés um pouco à frente do corpo.",
+    "Desça até a coxa ficar paralela à plataforma.",
+    "Suba sem travar os joelhos."
+   ],
+   "erros": [
+    {
+     "nome": "Joelhos para dentro",
+     "porque": "Torce os joelhos.",
+     "corrige": "Joelhos na direção da ponta dos pés."
+    },
+    {
+     "nome": "Tirar o calcanhar",
+     "porque": "O esforço vai todo para o joelho.",
+     "corrige": "Pé inteiro apoiado o tempo todo."
+    }
+   ]
+  },
+  {
+   "id": "cadeira-extensora",
+   "grupo": "Pernas",
+   "nome": "Cadeira extensora",
+   "aparelho": "Cadeira extensora",
+   "trabalha": "Frente da coxa",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Alinhe o joelho com o eixo da máquina.",
+    "Rolo logo acima do pé.",
+    "Estique as pernas até quase travar.",
+    "Desça devagar, sem soltar o peso."
+   ],
+   "erros": [
+    {
+     "nome": "Tirar o quadril do banco",
+     "porque": "O corpo ajuda e a lombar sofre.",
+     "corrige": "Segure nas alças e mantenha o quadril no banco."
+    },
+    {
+     "nome": "Meio movimento",
+     "porque": "O músculo não contrai por inteiro.",
+     "corrige": "Diminua a carga e estique até o fim."
+    }
+   ]
+  },
+  {
+   "id": "mesa-flexora",
+   "grupo": "Pernas",
+   "nome": "Mesa flexora",
+   "aparelho": "Mesa flexora (deitado)",
+   "trabalha": "Atrás da coxa",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Deite de bruços com os joelhos fora do banco.",
+    "Rolo logo acima do calcanhar.",
+    "Puxe o rolo em direção ao glúteo.",
+    "Desça devagar até quase esticar."
+   ],
+   "erros": [
+    {
+     "nome": "Levantar o quadril",
+     "porque": "A lombar arqueia para ajudar.",
+     "corrige": "Pressione o quadril contra o banco."
+    },
+    {
+     "nome": "Meio movimento",
+     "porque": "Trabalha só parte do músculo.",
+     "corrige": "Diminua a carga e puxe até passar de 90 graus."
+    }
+   ]
+  },
+  {
+   "id": "cadeira-abdutora",
+   "grupo": "Pernas",
+   "nome": "Cadeira abdutora",
+   "aparelho": "Cadeira abdutora",
+   "trabalha": "Lateral do quadril e glúteos",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Costas no encosto e joelhos dobrados.",
+    "Apoios do lado de fora dos joelhos.",
+    "Abra as pernas até o limite confortável.",
+    "Feche devagar, sem bater o peso."
+   ],
+   "erros": [
+    {
+     "nome": "Curvar o tronco",
+     "porque": "A lombar sai do apoio.",
+     "corrige": "Costas no encosto do começo ao fim."
+    },
+    {
+     "nome": "Meio movimento",
+     "porque": "Pouco trabalho para o glúteo.",
+     "corrige": "Diminua a carga e abra mais."
+    }
+   ]
+  },
+  {
+   "id": "cadeira-adutora",
+   "grupo": "Pernas",
+   "nome": "Cadeira adutora",
+   "aparelho": "Cadeira adutora",
+   "trabalha": "Parte de dentro da coxa",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Costas no encosto e joelhos dobrados.",
+    "Apoios do lado de dentro dos joelhos.",
+    "Feche as pernas até os apoios se encontrarem.",
+    "Abra devagar, sem deixar o peso puxar."
+   ],
+   "erros": [
+    {
+     "nome": "Curvar o tronco",
+     "porque": "A lombar sai do apoio.",
+     "corrige": "Costas no encosto do começo ao fim."
+    },
+    {
+     "nome": "Abrir demais",
+     "porque": "Pode estirar a virilha.",
+     "corrige": "Ajuste o limite da máquina para uma abertura confortável."
+    }
+   ]
+  },
+  {
+   "id": "panturrilha",
+   "grupo": "Pernas",
+   "nome": "Panturrilha em pé",
+   "aparelho": "Máquina de panturrilha",
+   "trabalha": "Panturrilhas",
+   "dose": [
+    4,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Só a parte da frente do pé no degrau.",
+    "Ombros embaixo dos apoios e corpo reto.",
+    "Suba o máximo na ponta dos pés.",
+    "Desça até sentir alongar."
+   ],
+   "erros": [
+    {
+     "nome": "Dobrar os joelhos",
+     "porque": "A coxa faz o trabalho.",
+     "corrige": "Joelhos quase esticados e parados."
+    },
+    {
+     "nome": "Meio movimento",
+     "porque": "A panturrilha quase não trabalha.",
+     "corrige": "Suba até o alto e desça até alongar."
+    }
+   ]
+  },
+  {
+   "id": "stiff",
+   "grupo": "Pernas",
+   "nome": "Stiff",
+   "aparelho": "Barra livre",
+   "trabalha": "Atrás da coxa e glúteos",
+   "dose": [
+    3,
+    10,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Em pé, joelhos levemente dobrados.",
+    "Empurre o quadril para trás e incline o tronco reto.",
+    "Desça a barra rente à perna até sentir alongar.",
+    "Suba levando o quadril para a frente."
+   ],
+   "erros": [
+    {
+     "nome": "Costas curvadas",
+     "porque": "É o erro que mais força a lombar.",
+     "corrige": "Coluna reta: desça só até onde consegue manter."
+    },
+    {
+     "nome": "Barra longe do corpo",
+     "porque": "A alavanca dobra a carga na lombar.",
+     "corrige": "A barra desce raspando na coxa e na canela."
+    }
+   ]
+  },
+  {
+   "id": "elevacao-pelvica",
+   "grupo": "Pernas",
+   "nome": "Elevação pélvica",
+   "aparelho": "Banco e barra",
+   "trabalha": "Glúteos",
+   "dose": [
+    4,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Apoie as escápulas no banco e a barra no quadril.",
+    "Pés firmes, joelhos a 90 graus no alto.",
+    "Suba o quadril até alinhar com os joelhos.",
+    "Desça sem encostar no chão."
+   ],
+   "erros": [
+    {
+     "nome": "Arquear a lombar",
+     "porque": "A coluna faz o trabalho do glúteo.",
+     "corrige": "Queixo no peito e pare quando o corpo ficar reto."
+    },
+    {
+     "nome": "Pés longe demais",
+     "porque": "O esforço vai para a parte de trás da coxa.",
+     "corrige": "Traga os pés até a canela ficar em pé."
+    }
+   ]
+  },
+  {
+   "id": "afundo",
+   "grupo": "Pernas",
+   "nome": "Afundo",
+   "aparelho": "Halteres",
+   "trabalha": "Coxas e glúteos",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Dê um passo largo e mantenha o tronco reto.",
+    "Desça o joelho de trás em direção ao chão.",
+    "Pare com os dois joelhos perto de 90 graus.",
+    "Suba empurrando com o calcanhar da frente."
+   ],
+   "erros": [
+    {
+     "nome": "Joelho da frente para dentro",
+     "porque": "O joelho torce com a carga.",
+     "corrige": "Joelho na direção da ponta do pé."
+    },
+    {
+     "nome": "Tronco caído para a frente",
+     "porque": "Sobrecarrega a lombar e o joelho.",
+     "corrige": "Peito aberto e olhar à frente."
+    }
+   ]
+  },
+  {
+   "id": "smith",
+   "grupo": "Pernas",
+   "nome": "Agachamento no Smith",
+   "aparelho": "Smith (barra guiada)",
+   "trabalha": "Coxas e glúteos",
+   "dose": [
+    4,
+    10,
+    "90 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Barra no trapézio e pés um pouco à frente do corpo.",
+    "Gire a barra para destravar.",
+    "Desça até a coxa ficar paralela ao chão.",
+    "Suba e trave a barra ao terminar."
+   ],
+   "erros": [
+    {
+     "nome": "Joelhos para dentro",
+     "porque": "Torce os joelhos com carga.",
+     "corrige": "Joelhos na direção da ponta dos pés."
+    },
+    {
+     "nome": "Subir na ponta dos pés",
+     "porque": "O joelho recebe o peso todo.",
+     "corrige": "Pé inteiro no chão, um pouco mais à frente."
+    }
+   ]
+  },
+  {
+   "id": "cadeira-flexora",
+   "grupo": "Pernas",
+   "nome": "Cadeira flexora",
+   "aparelho": "Cadeira flexora (sentado)",
+   "trabalha": "Atrás da coxa",
+   "dose": [
+    3,
+    12,
+    "60 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Alinhe o joelho com o eixo da máquina.",
+    "Apoio de coxa firme e rolo atrás do tornozelo.",
+    "Puxe o rolo para baixo e para trás.",
+    "Volte devagar até quase esticar."
+   ],
+   "erros": [
+    {
+     "nome": "Desencostar as costas",
+     "porque": "O tronco ajuda e a lombar sofre.",
+     "corrige": "Costas no encosto e mãos nas alças."
+    },
+    {
+     "nome": "Meio movimento",
+     "porque": "Trabalha só parte do músculo.",
+     "corrige": "Diminua a carga e dobre até passar de 90 graus."
+    }
+   ]
+  },
+  {
+   "id": "gluteo-polia",
+   "grupo": "Pernas",
+   "nome": "Glúteo na polia",
+   "aparelho": "Polia baixa com caneleira",
+   "trabalha": "Glúteos",
+   "dose": [
+    3,
+    15,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Prenda a caneleira e segure na máquina.",
+    "Incline um pouco o tronco, com o abdômen firme.",
+    "Leve a perna para trás sem girar o quadril.",
+    "Volte devagar, sem encostar o pé no chão."
+   ],
+   "erros": [
+    {
+     "nome": "Arquear a lombar",
+     "porque": "A coluna faz o movimento do quadril.",
+     "corrige": "Suba menos a perna e contraia o abdômen."
+    },
+    {
+     "nome": "Dobrar demais o joelho",
+     "porque": "O esforço sai do glúteo.",
+     "corrige": "Joelho quase esticado do começo ao fim."
+    }
+   ]
+  },
+  {
+   "id": "abdominal",
+   "grupo": "Abdômen",
+   "nome": "Abdominal",
+   "aparelho": "Colchonete",
+   "trabalha": "Abdômen",
+   "dose": [
+    3,
+    20,
+    "45 s"
+   ],
+   "tempo": 0,
+   "ciclo": false,
+   "passos": [
+    "Deite com os joelhos dobrados e os pés no chão.",
+    "Mãos leves atrás da cabeça.",
+    "Tire só os ombros do chão, enrolando o tronco.",
+    "Desça devagar, sem relaxar o abdômen."
+   ],
+   "erros": [
+    {
+     "nome": "Puxar o pescoço",
+     "porque": "A força vai para a nuca.",
+     "corrige": "Olhe para o teto e deixe espaço entre o queixo e o peito."
+    },
+    {
+     "nome": "Subir o tronco inteiro",
+     "porque": "O quadril e a lombar assumem.",
+     "corrige": "Suba só até tirar as escápulas do chão."
+    }
+   ]
+  },
+  {
+   "id": "prancha",
+   "grupo": "Abdômen",
+   "nome": "Prancha",
+   "aparelho": "Colchonete",
+   "trabalha": "Abdômen e lombar",
+   "dose": [
+    3,
+    "30 s",
+    "45 s"
+   ],
+   "tempo": 30,
+   "ciclo": false,
+   "passos": [
+    "Cotovelos embaixo dos ombros.",
+    "Corpo reto, da cabeça ao calcanhar.",
+    "Contraia o abdômen e o glúteo.",
+    "Respire sem prender o ar até acabar o tempo."
+   ],
+   "erros": [
+    {
+     "nome": "Quadril caído",
+     "porque": "A lombar fica pressionada.",
+     "corrige": "Contraia o glúteo e suba o quadril até alinhar."
+    },
+    {
+     "nome": "Quadril para o alto",
+     "porque": "O abdômen quase não trabalha.",
+     "corrige": "Baixe o quadril até a linha dos ombros."
+    }
+   ]
+  },
+  {
+   "id": "esteira",
+   "grupo": "Cardio",
+   "nome": "Esteira",
+   "aparelho": "Esteira",
+   "trabalha": "Coração, coxas e panturrilhas",
+   "dose": [
+    1,
+    "20 min",
+    ""
+   ],
+   "tempo": 0,
+   "ciclo": true,
+   "passos": [
+    "Comece andando por uns 5 minutos.",
+    "Tronco reto, olhar à frente e ombros soltos.",
+    "Passadas curtas, com o pé caindo embaixo do corpo.",
+    "Prenda o cordão de segurança na roupa."
+   ],
+   "erros": [
+    {
+     "nome": "Correr curvado",
+     "porque": "Cansa a lombar e atrapalha a respiração.",
+     "corrige": "Olhe para a frente e abra o peito."
+    },
+    {
+     "nome": "Passada longa demais",
+     "porque": "O calcanhar freia e o joelho recebe o impacto.",
+     "corrige": "Dê passos mais curtos e mais rápidos."
+    }
+   ]
+  },
+  {
+   "id": "bicicleta",
+   "grupo": "Cardio",
+   "nome": "Bicicleta",
+   "aparelho": "Bicicleta ergométrica",
+   "trabalha": "Coração e coxas",
+   "dose": [
+    1,
+    "20 min",
+    ""
+   ],
+   "tempo": 0,
+   "ciclo": true,
+   "passos": [
+    "Ajuste o banco na altura do quadril.",
+    "Com o pedal embaixo, o joelho fica quase esticado.",
+    "Mãos leves no guidão e ombros soltos.",
+    "Comece leve e aumente aos poucos."
+   ],
+   "erros": [
+    {
+     "nome": "Banco baixo demais",
+     "porque": "O joelho dobra demais e sobrecarrega.",
+     "corrige": "Suba o banco até quase esticar o joelho embaixo."
+    },
+    {
+     "nome": "Costas curvadas",
+     "porque": "Cansa a lombar e o pescoço.",
+     "corrige": "Peito aberto e abdômen firme."
+    }
+   ]
+  },
+  {
+   "id": "eliptico",
+   "grupo": "Cardio",
+   "nome": "Elíptico",
+   "aparelho": "Elíptico (transport)",
+   "trabalha": "Coração, pernas e braços",
+   "dose": [
+    1,
+    "20 min",
+    ""
+   ],
+   "tempo": 0,
+   "ciclo": true,
+   "passos": [
+    "Pés inteiros nos pedais e corpo reto.",
+    "Empurre e puxe as alças junto com as pernas.",
+    "Joelhos soltos, sem travar embaixo.",
+    "Mantenha um ritmo que dê para conversar."
+   ],
+   "erros": [
+    {
+     "nome": "Debruçar nas alças",
+     "porque": "O braço segura o corpo e a lombar curva.",
+     "corrige": "Corpo reto e mãos leves nas alças."
+    },
+    {
+     "nome": "Só na ponta dos pés",
+     "porque": "Cansa a panturrilha e adormece o pé.",
+     "corrige": "Pé inteiro apoiado no pedal."
+    }
+   ]
+  }
+ ]
+}

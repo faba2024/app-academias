@@ -1,6 +1,8 @@
-import { notFound } from "next/navigation";
-import { eu, membrosDa, type Membro } from "@/lib/dados";
+import Link from "next/link";
+import { membrosDa, minhaAcademia, type Membro } from "@/lib/dados";
+import { EXERCICIOS } from "@/lib/exercicios";
 import { Moldura } from "@/app/moldura";
+import { Pausada } from "@/app/pausada";
 
 const PAPEL = { dono: "Dono da academia", professor: "Professor", aluno: "Aluno" };
 
@@ -18,23 +20,8 @@ function Pessoas({ titulo, lista, vazio }: { titulo: string; lista: Membro[]; va
 }
 
 export default async function Academia({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const { vinculos } = await eu();
-  const vinculo = vinculos.find((v) => v.academias.slug === slug);
-  // Mesma resposta para academia de outra pessoa e academia que não existe.
-  if (!vinculo) notFound();
-  const { academias: academia, papel, nome } = vinculo;
-
-  if (academia.situacao === "bloqueada") {
-    return (
-      <Moldura academia={academia}>
-        <h1>Acesso pausado</h1>
-        <p>{papel === "dono"
-          ? "O acesso da sua academia está bloqueado. Fale com o responsável pelo sistema para liberar. Seus dados continuam guardados."
-          : "O app desta academia está pausado no momento. Fale com a recepção."}</p>
-      </Moldura>
-    );
-  }
+  const { academia, papel, nome } = await minhaAcademia((await params).slug);
+  if (academia.situacao === "bloqueada") return <Pausada academia={academia} papel={papel} />;
 
   const membros = papel === "aluno" ? [] : await membrosDa(academia.id);
   const alunos = membros.filter((m) => m.papel === "aluno"), professores = membros.filter((m) => m.papel === "professor");
@@ -44,6 +31,11 @@ export default async function Academia({ params }: { params: Promise<{ slug: str
         <h1>Oi, {nome.split(" ")[0]}</h1>
         <p className="suave">{PAPEL[papel]}</p>
       </div>
+      <section className="painel">
+        <h2>Exercícios em 4D</h2>
+        <p>Veja a forma certa e os erros comuns em {EXERCICIOS.length} aparelhos e exercícios.</p>
+        <Link className="botao" href={`/a/${academia.slug}/exercicios`}>Ver exercícios</Link>
+      </section>
       {papel === "aluno" && (
         <section className="painel">
           <h2>Seu cadastro</h2>
