@@ -4,6 +4,8 @@
 2. Abra essa pasta no Claude Code.
 3. Copie o texto de `docs/PROMPT.md` e envie como primeira mensagem.
 
+Para ligar e conferir o app, siga `docs/COMO-TESTAR.md`.
+
 Para ver a demo sem o Claude Code: abra o terminal na pasta, rode `python -m http.server 8000` e acesse `http://localhost:8000/demo-4d/`.
 
 ## Licenças

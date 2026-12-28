@@ -25,6 +25,9 @@ O objetivo principal é **facilitar a vida de quem trabalha na academia**: o alu
 - `docs/EXERCICIOS.md`: como criar ou corrigir um exercício.
 
 Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:8000/demo-4d/`. Abrir o arquivo com dois cliques não funciona, porque o navegador bloqueia as texturas.
+- App da Fase 1 (Next.js) na raiz: telas em `app/`, acesso ao banco em `lib/dados.ts`, tabelas e RLS em `supabase/migrations/`, teste de separação em `testes/`. Como rodar: `docs/COMO-TESTAR.md`.
+  - O navegador nunca fala direto com o Supabase. O app usa só a chave pública; a secreta é só para `npm run exemplos` e `npm run teste`.
+  - O dono do sistema não vê professores nem alunos, por privacidade. Toda tabela nova entra no teste de separação.
 
 ## Tecnologia
 - Next.js (App Router) com TypeScript, Supabase (login, banco, arquivos) e Vercel.

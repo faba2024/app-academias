@@ -1,0 +1,33 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { ambiente, configurado, opcoesCookie } from "./lib/ambiente";
+
+// Renova o login e manda quem não entrou para /entrar. A proteção dos dados está no banco (RLS), não aqui.
+export async function proxy(pedido: NextRequest) {
+  const naEntrada = pedido.nextUrl.pathname === "/entrar";
+  const paraEntrada = () => NextResponse.redirect(new URL("/entrar", pedido.url));
+  if (!configurado()) return naEntrada ? NextResponse.next() : paraEntrada();
+
+  let resposta = NextResponse.next({ request: pedido });
+  const { url, chave } = ambiente();
+  const sb = createServerClient(url, chave, {
+    cookieOptions: opcoesCookie,
+    cookies: {
+      getAll: () => pedido.cookies.getAll(),
+      setAll: (lista, cabecalhos) => {
+        for (const { name, value } of lista) pedido.cookies.set(name, value);
+        resposta = NextResponse.next({ request: pedido });
+        for (const { name, value, options } of lista) resposta.cookies.set(name, value, options);
+        for (const [k, v] of Object.entries(cabecalhos)) resposta.headers.set(k, v);
+      },
+    },
+  });
+  const { data } = await sb.auth.getClaims();
+  if (data?.claims || naEntrada) return resposta;
+
+  const saida = paraEntrada();
+  for (const c of resposta.cookies.getAll()) saida.cookies.set(c);
+  return saida;
+}
+
+export const config = { matcher: ["/((?!_next/static|_next/image|logos/|favicon.ico|icon.svg).*)"] };

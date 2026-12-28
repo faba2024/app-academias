@@ -1,0 +1,39 @@
+:root {
+  --fundo: #F3F5F6; --painel: #FFFFFF; --texto: #16130F; --suave: #4A5359; --texto-painel: #16130F; --suave-painel: #4A5359;
+  --linha: #D5DBDF; --destaque: #16130F; --no-destaque: #FFFFFF; --cantos: 8px;
+  --corpo: Barlow, system-ui, sans-serif; --titulo: "Barlow Condensed", Barlow, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--titulo); font-weight: 700; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { font-size: 42px; }
+h2 { font-size: 26px; }
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+
+.tela { min-height: 100vh; min-height: 100dvh; background: var(--fundo); color: var(--texto); font: 400 17px/1.45 var(--corpo); }
+.miolo { max-width: 640px; margin: 0 auto; padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 24px; }
+.miolo.largo { max-width: 960px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marca { display: flex; align-items: center; gap: 8px; font: 700 18px/1.1 var(--titulo); }
+.marca img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.suave { color: var(--suave); }
+.abre { display: grid; gap: 4px; }
+
+.botao { min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--cantos); background: var(--destaque); color: var(--no-destaque); font: 600 17px var(--corpo); cursor: pointer; touch-action: manipulation; }
+.botao:disabled { opacity: .7; cursor: wait; }
+.botao.simples { min-height: 44px; padding: 0 14px; background: none; color: var(--texto); border: 1px solid var(--suave); font-size: 16px; flex: none; }
+
+.painel { background: var(--painel); color: var(--texto-painel); border-radius: var(--cantos); padding: 18px; display: grid; gap: 10px; }
+.painel .suave { color: var(--suave-painel); }
+.lista { list-style: none; }
+.lista > li { min-height: 52px; padding: 10px 0; border-top: 1px solid var(--linha); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.painel > .lista:first-child > li:first-child { border-top: 0; }
+.lista strong { font-weight: 600; }
+.lista a { color: inherit; font-weight: 600; min-height: 44px; display: flex; align-items: center; flex: 1; }
+.lista small { display: block; font-size: 15px; }
+
+form.painel label { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
+form.painel input { height: 48px; width: 100%; padding: 0 12px; border: 1px solid var(--suave-painel); border-radius: var(--cantos); background: var(--painel); color: var(--texto-painel); font: 400 17px var(--corpo); }
+.erro { color: #A3161F; font-weight: 600; }
+.entrada { max-width: 420px; padding-top: 12vh; }
