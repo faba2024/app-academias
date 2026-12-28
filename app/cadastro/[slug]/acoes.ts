@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { admin } from "@/lib/admin";
-import { academiaDoConvite } from "@/lib/convite";
+import { equipePara } from "@/lib/convite";
 import { hoje, idade } from "@/lib/formato";
 import { emailDoNome, nomeDeLogin } from "@/lib/login";
 import { supabase } from "@/lib/supabase";
@@ -65,14 +65,14 @@ export async function criarCadastro(slug: string, _: Retorno, d: FormData): Prom
   return "erro" in r ? r : entra(r.email, senha, slug, `/a/${slug}/medidas?inicio=1`);
 }
 
-/** Cadastro do personal e do professor, sem aprovação. Só vale com o código do link que o dono da academia entrega. */
+/** Cadastro do personal e do professor, sem aprovação. Se o dono fechar o cadastro, só vale com o código do link dele. */
 export async function criarCadastroEquipe(slug: string, codigo: string, _: Retorno, d: FormData): Promise<Retorno> {
   const nome = leNome(d), senha = String(d.get("senha") ?? "");
   if (nomeRuim(nome)) return { erro: "Escreva seu nome e sobrenome." };
   const ruim = senhaRuim(senha, nome);
   if (ruim) return { erro: ruim };
-  const academia = await academiaDoConvite(slug, codigo);
-  if (!academia) return { erro: "Este link de cadastro não vale mais. Peça o link novo para o dono da academia." };
+  const academia = await equipePara(slug, codigo);
+  if (!academia) return { erro: "A criação de conta está fechada. Peça o link de cadastro para o dono da academia." };
   const recentes = await admin().from("membros").select("id", { count: "exact", head: true }).eq("academia_id", academia).eq("papel", "professor").gte("criado_em", desde());
   if (recentes.error) return falha("limite", recentes.error);
   if ((recentes.count ?? 0) >= EQUIPE_POR_DIA) return { erro: "Muitos cadastros feitos hoje. Peça para o dono da academia fazer o seu." };

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 export function AcoesDoLink({ link, nome, equipe }: { link: string; nome: string; equipe?: boolean }) {
   const [aviso, setAviso] = useState("");
-  const texto = equipe ? `App da equipe ${nome}. Nele você vê os alunos e monta os treinos:\n${link}\nCrie seu login com nome e senha e comece a usar.` : `Baixe o app ${nome}. Nele você vê seu treino e aprende cada exercício em 4D:\n${link}\nCrie seu cadastro com nome e senha e comece a usar.`;
+  const texto = equipe ? `App da equipe ${nome}. Nele você vê os alunos e monta os treinos:\n${link}\nCrie sua conta com nome e senha e comece a usar.` : `Baixe o app ${nome}. Nele você vê seu treino e aprende cada exercício em 4D:\n${link}\nCrie seu cadastro com nome e senha e comece a usar.`;
   return (
     <div className="divulga-acoes some-no-papel">
       <label className="campo">Link do app<input readOnly value={link} onFocus={(e) => e.currentTarget.select()} /></label>

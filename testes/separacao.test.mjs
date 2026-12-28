@@ -201,6 +201,7 @@ describe("cada papel mexe só no que é dele", () => {
     const antes = ok(await P.donoA.from("convites").select("*"));
     assert.deepEqual(antes.map((c) => c.academia_id), [A.id]);
     for (const quem of ["donoB", "profA", "alunoA", "solto"]) assert.equal((await P[quem].rpc("trocar_convite", { p_academia: A.id })).error?.code, "42501", quem);
+    for (const quem of ["donoB", "profA", "alunoA", "solto"]) assert.equal((await P[quem].rpc("abrir_equipe", { p_academia: A.id, p_aberto: true })).error?.code, "42501", quem);
     recusado(await P.donoA.from("convites").update({ codigo: "0".repeat(20) }).eq("academia_id", A.id).select());
     ok(await P.donoA.rpc("trocar_convite", { p_academia: A.id }));
     assert.notEqual(ok(await P.donoA.from("convites").select("codigo").single()).codigo, antes[0].codigo);

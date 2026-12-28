@@ -214,3 +214,11 @@ export async function trocarConvite(slug: string, _: Retorno): Promise<Retorno> 
   atualiza(slug);
   return { ok: "Link trocado" };
 }
+/** Abre ou fecha a criação de conta no app da equipe. */
+export async function abrirEquipe(slug: string, aberto: boolean, _: Retorno): Promise<Retorno> {
+  const { academia, sb } = await acesso(slug, "dono");
+  const { error } = await sb.rpc("abrir_equipe", { p_academia: academia.id, p_aberto: aberto === true });
+  if (error) return falha("abrir equipe", error);
+  atualiza(slug);
+  return { ok: "Salvo" };
+}

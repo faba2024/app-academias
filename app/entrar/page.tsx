@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { configurado } from "@/lib/ambiente";
 import { destinoSeguro } from "@/lib/destino";
-import { academiaDoConvite } from "@/lib/convite";
+import { equipePara } from "@/lib/convite";
 import { marcaDe } from "@/lib/dados";
 import { noAppDaEquipe, noPainel } from "@/lib/site";
 import { Instalavel, InstalavelPainel } from "../instalavel";
@@ -14,8 +14,8 @@ type Props = { searchParams: Promise<{ volta?: string | string[]; equipe?: strin
 const le = async ({ searchParams }: Props) => {
   const q = await searchParams, volta = destinoSeguro(q.volta), slug = volta?.split("/")[2];
   const equipe = q.equipe === "1" || (await noAppDaEquipe());
-  const convite = equipe && slug && configurado() && typeof q.c === "string" && (await academiaDoConvite(slug, q.c)) ? q.c : undefined;
-  return { volta, equipe, convite, marca: slug && configurado() ? await marcaDe(slug) : null };
+  const codigo = typeof q.c === "string" && /^[0-9a-f]{20}$/.test(q.c) ? q.c : undefined, cria = Boolean(equipe && slug && configurado() && (await equipePara(slug, codigo)));
+  return { volta, equipe, cria, convite: cria ? codigo : undefined, marca: slug && configurado() ? await marcaDe(slug) : null };
 };
 export async function generateMetadata(p: Props): Promise<Metadata> {
   const { marca } = await le(p);
@@ -23,7 +23,7 @@ export async function generateMetadata(p: Props): Promise<Metadata> {
 }
 
 export default async function Entrar(p: Props) {
-  const { volta, marca, equipe, convite } = await le(p);
+  const { volta, marca, equipe, cria, convite } = await le(p);
   return (
     <div className="tela porta" style={marca ? tema(marca) : undefined}>
       {marca ? <Instalavel marca={marca} equipe={equipe} convite={convite} /> : (await noPainel()) && <InstalavelPainel />}
@@ -43,8 +43,8 @@ export default async function Entrar(p: Props) {
           </div>
         )}
         {marca && !equipe && <Link className="botao simples largo-todo" href={`/cadastro/${marca.slug}`}>Criar cadastro</Link>}
-        {marca && convite && <Link className="botao simples largo-todo" href={`/cadastro/${marca.slug}/equipe?c=${convite}`}>Criar meu login</Link>}
-        {marca && equipe && !convite && <p className="suave nota">Ainda não tem login? Abra o link de cadastro que a academia mandou.</p>}
+        {marca && cria && <Link className="botao simples largo-todo" href={`/cadastro/${marca.slug}/equipe${convite ? `?c=${convite}` : ""}`}>Criar conta</Link>}
+        {marca && equipe && !cria && <p className="suave nota">Ainda não tem login? Abra o link de cadastro que a academia mandou.</p>}
         {marca && <p className="suave nota">Esqueceu a senha? {equipe ? "Peça uma nova para o dono da academia." : "Peça uma nova na recepção."}</p>}
       </main>
     </div>

@@ -5,16 +5,17 @@ import { Divulga } from "@/app/divulga";
 import { Iniciais } from "@/app/foto";
 import { Moldura } from "@/app/moldura";
 import { BotaoAcao, Formulario } from "@/app/pecas";
-import { cadastrar, mudarAtivo, novaSenha, trocarConvite } from "../acoes";
+import { abrirEquipe, cadastrar, mudarAtivo, novaSenha, trocarConvite } from "../acoes";
 import { Pessoa } from "../campos";
 
 export const metadata: Metadata = { title: "Equipe" };
 export default async function Equipe({ params }: { params: Promise<{ slug: string }> }) {
   const { academia, papel } = await acesso((await params).slug, "dono"), s = academia.slug;
   const professores = (await membrosDa(academia.id)).filter((m) => m.papel === "professor");
+  const { aberto, codigo } = await conviteDa(academia.id);
   return (
     <Moldura academia={academia} papel={papel} largo>
-      <div className="abre"><h1>Equipe</h1><p className="suave">Cada professor ou personal cria o próprio login pelo link abaixo. Eles montam treinos e atendem os chamados. Eles não veem telefone nem mensalidade dos alunos.</p></div>
+      <div className="abre"><h1>Equipe</h1><p className="suave">Cada professor ou personal cria a própria conta no app da equipe. Eles montam treinos e atendem os chamados. Eles não veem telefone nem mensalidade dos alunos.</p></div>
       <div className="colunas">
         <section>
           <h2>Professores</h2>
@@ -30,9 +31,11 @@ export default async function Equipe({ params }: { params: Promise<{ slug: strin
         </section>
         <section className="painel"><h2>Cadastrar por e-mail</h2><p className="suave">Se preferir, crie você o acesso. O app gera a senha.</p><Formulario acao={cadastrar.bind(null, s, "professor")} botao="Cadastrar" limparAoSalvar><Pessoa /></Formulario></section>
       </div>
-      <section><h2>Link de cadastro da equipe</h2><p className="suave">Quem abre este link cria o login e já entra, vendo nome, idade e treinos dos alunos. Mande só para quem trabalha na academia.</p>
-        <Divulga slug={s} nome={academia.nome} equipe convite={await conviteDa(academia.id)} />
-        <BotaoAcao acao={trocarConvite.bind(null, s)} nome="Trocar o link" confirma="O link e o QR Code atuais param de valer. Quem já tem login continua entrando." /></section>
+      <section><h2>Criação de conta da equipe</h2>
+        <p className="suave">{aberto ? "Aberta. Qualquer pessoa que abrir o app da equipe cria a conta e já entra, vendo nome, idade e treinos dos alunos. Confira a lista acima e tire o acesso de quem não é da academia." : "Fechada. Só cria conta quem abrir o link abaixo, que tem um código."}</p>
+        <div className="fila"><BotaoAcao acao={abrirEquipe.bind(null, s, !aberto)} nome={aberto ? "Fechar criação de conta" : "Abrir para todos"} confirma={aberto ? "Só o link com código vai criar conta. Quem já tem conta continua entrando." : "Qualquer pessoa vai poder criar conta na equipe."} />
+          {!aberto && <BotaoAcao acao={trocarConvite.bind(null, s)} nome="Trocar o link" confirma="O link e o QR Code atuais param de valer. Quem já tem conta continua entrando." />}</div>
+        <Divulga slug={s} nome={academia.nome} equipe convite={codigo} /></section>
     </Moldura>
   );
 }
