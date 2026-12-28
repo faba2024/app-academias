@@ -6,7 +6,7 @@ import { Instalavel } from "@/app/instalavel";
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const nome = (await marcaDe((await params).slug))?.nome ?? "App para academias";
+  const nome = (await marcaDe((await params).slug))?.nome ?? "Treino 4D";
   return { title: { default: nome, template: `%s | ${nome}` } };
 }
 export default async function LayoutAcademia({ params, children }: Props & { children: ReactNode }) {

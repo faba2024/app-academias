@@ -24,7 +24,7 @@ export function Moldura({ academia, papel, largo, children }: { academia?: Acade
           <Link className="marca" href={base}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {academia?.logo_url && <img src={academia.logo_url} alt="" />}
-            <span>{academia?.nome ?? "App para academias"}</span>
+            <span>{academia?.nome ?? "Treino 4D"}</span>
           </Link>
           {menu ? <Menu itens={menu} /> : <form action={sair}>{academia && <input type="hidden" name="slug" value={academia.slug} />}<button className="botao simples">Sair</button></form>}
         </header>

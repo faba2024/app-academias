@@ -8,7 +8,7 @@ export default function Privacidade() {
   const email = contato();
   return (
     <Publica titulo="Privacidade">
-      <p>Este app é usado por academias para organizar treinos. Cada academia só vê os dados dos próprios alunos. Atualizado em 28 de dezembro de 2026.</p>
+      <p>O Treino 4D é usado por academias para organizar treinos. Cada academia só vê os dados dos próprios alunos. Atualizado em 28 de dezembro de 2026.</p>
       <section><h2>O que guardamos</h2><ul>
         <li><b>Para criar a conta:</b> nome, data de nascimento e senha. A senha fica embaralhada e ninguém consegue ler.</li>
         <li><b>Do treino:</b> treinos, séries, cargas, exercícios favoritos, objetivo, avaliações e pedidos de ajuda ao professor.</li>

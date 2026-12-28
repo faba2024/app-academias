@@ -1,4 +1,4 @@
-# App para academias (SaaS com instrutor 4D)
+# Treino 4D, app para academias (SaaS com instrutor 4D)
 
 Projeto do Fabricio Dev (Rio do Pires, BA). Responda sempre em português do Brasil, em linguagem simples.
 
@@ -52,7 +52,7 @@ Rodar a demo: `python -m http.server 8000` na raiz e abrir `http://localhost:800
 - Cadastro da equipe: `/cadastro/[slug]/equipe`, aberto a qualquer pessoa, sem código e sem aprovação (decisão do Fabricio em 28/12/2026, avisado do risco: um aluno pode virar professor e ver os colegas). O dono fecha em Equipe (`convites.aberto`); fechado, só vale o link com `?c=CODIGO`.
 - Login do painel: o dono do sistema troca em `/sistema/login`. `criar-exemplos.mjs` só cria `sistema@app.example` se não existir nenhum dono do sistema.
 - App do aluno (28/12/2026): o aluno cria os próprios treinos (`treinos.do_aluno`), usa os de `lib/programas.ts` e não mexe nos do professor. Água e atividades só ele vê; objetivo e avaliação do treino a equipe também vê. O ranking é por adesão, mostra só primeiro nome e inicial, e nunca menor de idade. Os programas prontos não foram revisados: mantenha o aviso.
-- App da App Store (28/12/2026, ver `docs/APP-STORE.md`): um app só, em Capacitor (`ios/`, `capacitor.config.json`), que abre `/app`, onde a pessoa procura a academia (`buscar_academias`). Recursos do celular em `lib/celular.ts`; no navegador eles não fazem nada. `lib/nativo.ts` só muda a tela, nunca dá permissão. Nome e código do app são provisórios. Em `capacitor.config.json`, o endereço fica sem caminho (`appStartPath` cuida disso), senão as outras telas abrem no Safari.
+- App da App Store (28/12/2026, ver `docs/APP-STORE.md`): um app só, em Capacitor (`ios/`, `capacitor.config.json`), que abre `/app`, onde a pessoa procura a academia (`buscar_academias`). Recursos do celular em `lib/celular.ts`; no navegador eles não fazem nada. `lib/nativo.ts` só muda a tela, nunca dá permissão. O nome é "Treino 4D" (escolha do Fabricio); o código `app.treino4d` ainda pode mudar até o primeiro envio. Em `capacitor.config.json`, o endereço fica sem caminho (`appStartPath` cuida disso), senão as outras telas abrem no Safari.
 - Conta excluída pelo aluno (`excluir_minha_conta`): apaga tudo o que é dele e o login. Se houve pagamento, sobra `membros` sem nome e com `usuario_id` nulo, que ninguém vê, só para as contas da academia fecharem.
 - Remover academia: `situacao = 'removida'`. Some da lista e do público, ninguém entra, os dados ficam e dá para trazer de volta. Nunca apague a linha.
 - App dos alunos: `/baixar/[slug]` é a página pública que o aluno abre pelo link ou QR Code. A equipe acha o link, o WhatsApp e o cartaz em `/a/[slug]/divulgar`; o dono do sistema, em `/sistema/[slug]`. Todo link que sai do app usa `lib/site.ts`, porque só o domínio principal abre sem login da Vercel.
