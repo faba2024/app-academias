@@ -13,8 +13,8 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
       {configurado() ? <Formulario volta={destinoSeguro((await searchParams).volta)} /> : (
         <div role="alert"><h2>Falta configurar</h2><p>Preencha SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY no arquivo .env.local e ligue o app de novo.</p></div>
       )}
-      <Link className="botao simples largo-todo" href="/cadastro">Sou aluno, criar cadastro</Link>
-      <p className="suave nota">Esqueceu a senha? Peça uma nova na recepção. É professor e ainda não tem conta? Abra o link que o dono mandou.</p>
+      <div className="primeira"><h2>Primeira vez aqui?</h2><Link className="botao simples largo-todo" href="/criar-conta">Criar conta</Link></div>
+      <p className="suave nota">Esqueceu a senha? Peça uma nova na recepção.</p>
     </Porta>
   );
 }

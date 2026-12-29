@@ -64,14 +64,14 @@ export async function criarCadastro(_: Retorno, d: FormData): Promise<Retorno> {
   return "erro" in r ? r : entra(r.email, senha, "/medidas?inicio=1");
 }
 
-/** Cadastro do professor, sem aprovação. Só vale com o código do link que o dono mandou, porque professor vê dado de aluno. */
-export async function criarCadastroEquipe(codigo: string, _: Retorno, d: FormData): Promise<Retorno> {
+/** Cadastro do professor, sem aprovação. Só vale com o código da equipe, que vem no link ou é digitado, porque professor vê dado de aluno. */
+export async function criarCadastroEquipe(_: Retorno, d: FormData): Promise<Retorno> {
   const nome = leNome(d), senha = String(d.get("senha") ?? "");
   if (nomeRuim(nome)) return { erro: "Escreva seu nome e sobrenome." };
   const ruim = senhaRuim(senha, nome);
   if (ruim) return { erro: ruim };
-  const academia = await equipePara(codigo);
-  if (!academia) return { erro: "Este link não vale mais. Peça o novo para o dono da academia." };
+  const academia = await equipePara(d.get("codigo"));
+  if (!academia) return { erro: "Esse código não confere. Peça o código da equipe para o dono da academia." };
   const recentes = await admin().from("membros").select("id", { count: "exact", head: true }).eq("academia_id", academia).eq("papel", "professor").gte("criado_em", desde());
   if (recentes.error) return falha("limite", recentes.error);
   if ((recentes.count ?? 0) >= EQUIPE_POR_DIA) return { erro: "Muitos cadastros feitos hoje. Peça para o dono da academia fazer o seu." };

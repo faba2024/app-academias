@@ -558,3 +558,13 @@ main > .agua .agua-topo .icone { color: inherit; }
 .tabela td b { font-weight: 750; }
 .lado.meio { grid-template-columns: 1fr 1fr; }
 @media (prefers-reduced-motion: reduce) { .colunata i { animation: none !important; } }
+
+/* Criar conta: quem é a pessoa, e o código que o dono passa para a equipe. */
+.primeira { margin-top: 32px; display: grid; gap: 12px; }
+.quem { display: grid; gap: 12px; margin-bottom: 28px; }
+.quem a { min-height: 76px; padding: 14px 16px; background: var(--painel); border: 1px solid var(--linha); border-radius: var(--cantos); text-decoration: none; }
+.quem a:hover, .quem a:focus-visible { border-color: var(--ouro); }
+.quem strong { display: block; font-size: 19px; color: var(--ouro); }
+.quem small { display: block; font-size: 15px; color: var(--suave); margin-top: 4px; }
+.codigo { margin: 16px 0; }
+.codigo strong { display: block; font-size: 32px; font-variation-settings: "wdth" 115; letter-spacing: .06em; color: var(--ouro); user-select: all; }

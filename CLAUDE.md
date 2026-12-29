@@ -17,7 +17,7 @@ O objetivo é **facilitar a vida de quem trabalha na academia**: o aluno tira a 
 ## Onde está cada coisa
 - `lib/marca.ts` (nome e cores), `app/marca.tsx` e `public/marca/` (logo oficial), `DESIGN.md` (regras do visual).
 - `app/(app)/`: telas de quem entrou. Toda tela e ação começa por `acesso(...papeis)` em `lib/dados.ts`. Ações em `acoes.ts` (equipe), `acoes-aluno.ts` e `acoes-avaliacao.ts`.
-- `app/moldura.tsx`: faixa do topo e menu. Públicas: `/entrar`, `/baixar`, `/cadastro`, `/cadastro/equipe?c=CODIGO`, `/privacidade`, `/ajuda`.
+- `app/moldura.tsx`: faixa do topo e menu. Públicas: `/entrar`, `/baixar`, `/criar-conta`, `/cadastro`, `/cadastro/equipe` (com `?c=CODIGO` ou digitando o código), `/privacidade`, `/ajuda`.
 - `next.config.ts` leva os endereços antigos (`/a/...`, `/app`, `/painel`) para os novos: já há links e QR Codes por aí.
 - `demo-4d/`: motor 4D em JavaScript puro com three.js r128. `corpo.js`, `pele.jpg` e `poros.jpg` são gerados por `ferramentas/gerar_corpo.py`. Como mudar exercício: `docs/EXERCICIOS.md`.
 - `motor-4d/cena.js`: a cena usada no app. `ferramentas/copiar-4d.mjs` copia o motor para `public/4d/` e gera `lib/exercicios.json`; não edite esses dois à mão.
@@ -28,7 +28,7 @@ O objetivo é **facilitar a vida de quem trabalha na academia**: o aluno tira a 
 ## Como funciona
 - O navegador nunca fala direto com o Supabase. A chave secreta fica em `lib/admin.ts`, só no servidor, sempre depois de conferir a permissão.
 - Cadastro do aluno: `/cadastro`, com nome, nascimento e senha; entra direto, sem liberação (decisão do Fabricio). Ele entra com o nome: `lib/login.ts` cria um e-mail interno `.invalid`.
-- Cadastro do professor: só pelo link com código, que está em Equipe. Sem aprovação, mas com código, porque professor vê avaliação física. O dono troca o código quando quiser.
+- Cadastro do professor: só com o código da equipe, digitado ou pelo link, que está em Equipe. Sem aprovação, mas com código, porque professor vê avaliação física. O dono troca o código quando quiser.
 - Treino: `treinos`, `treino_itens` (gravados juntos por `salvar_treino`) e `series_feitas`. O aluno só marca o dia de hoje e não mexe no treino do professor. Série é gravada por `serie/route.ts` com `keepalive`.
 - Avaliação física: `autorizacoes` e `avaliacoes_fisicas`. Só com autorização do aluno, maior de 18 anos. Leem o aluno e os professores; o dono não. Retirou a autorização, o professor para de ver na hora. A conta por dobras (`lib/dobras.ts`) guarda só o percentual.
 - "Meu peso" (`medidas`), água e atividades: só o aluno vê.

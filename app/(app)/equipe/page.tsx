@@ -11,6 +11,7 @@ import { Pessoa } from "../campos";
 export const metadata: Metadata = { title: "Equipe" };
 export default async function Equipe() {
   const { academia, papel } = await acesso("dono");
+  const codigo = await conviteDa(academia.id);
   const professores = (await membrosDa(academia.id)).filter((m) => m.papel === "professor");
   return (
     <Moldura papel={papel} largo titulo="Equipe" texto="Professores montam treinos, fazem avaliação física e atendem os chamados. Eles não veem telefone nem mensalidade.">
@@ -27,10 +28,11 @@ export default async function Equipe() {
             </li>
           ))}</ul> : <p className="suave">Nenhum professor cadastrado.</p>}
         </section>
-        <section><h2>Link para os professores</h2>
-        <p className="suave">O professor abre, cria a conta com nome e senha e já entra. Mande só para quem é da equipe: quem tem o link vê os alunos e as avaliações físicas.</p>
-        <div className="fila"><BotaoAcao acao={trocarConvite} nome="Trocar o link" confirma="O link atual para de valer. Quem já tem conta continua entrando." /></div>
-        <Divulga link={await linkDaEquipe(await conviteDa(academia.id))} equipe /></section>
+        <section><h2>Conta para os professores</h2>
+        <p className="suave">O professor toca em Criar conta, na entrada do app, e usa este código. Ou abre o link, que já leva o código. Passe só para quem é da equipe: quem tem o código vê os alunos e as avaliações físicas.</p>
+        <p className="codigo"><small className="suave">Código da equipe</small><strong>{codigo.slice(0, 4)}-{codigo.slice(4)}</strong></p>
+        <div className="fila"><BotaoAcao acao={trocarConvite} nome="Trocar o código" confirma="O código e o link atuais param de valer. Quem já tem conta continua entrando." /></div>
+        <Divulga link={await linkDaEquipe(codigo)} equipe /></section>
       </div>
       <section className="painel"><h2>Cadastrar por e-mail</h2><p className="suave">Se preferir, crie você o acesso. O app gera a senha.</p><Formulario acao={cadastrar.bind(null, "professor")} botao="Cadastrar" limparAoSalvar><Pessoa /></Formulario></section>
     </Moldura>
