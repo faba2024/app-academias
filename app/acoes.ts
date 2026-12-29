@@ -14,10 +14,8 @@ export async function entrar(_: EstadoEntrada, dados: FormData): Promise<EstadoE
   const email = String(dados.get("email") ?? "").trim().toLowerCase();
   const senha = String(dados.get("senha") ?? "");
   if (!email || !senha) return { erro: "Preencha o nome e a senha.", email };
-  // Quem se cadastrou sozinho entra com o nome. O nome só vale dentro da academia do link.
-  const slug = destinoSeguro(dados.get("volta"))?.split("/")[2];
-  if (!email.includes("@") && !slug) return { erro: "Para entrar com o nome, abra o link ou o QR Code da sua academia.", email };
-  const login = email.includes("@") ? email : emailDoNome(email, slug!);
+  // Quem se cadastrou sozinho entra com o nome.
+  const login = email.includes("@") ? email : emailDoNome(email);
 
   const sb = await supabase();
   const { error } = await sb.auth.signInWithPassword({ email: login, password: senha });
@@ -30,12 +28,10 @@ export async function entrar(_: EstadoEntrada, dados: FormData): Promise<EstadoE
   redirect(destinoSeguro(dados.get("volta")) ?? "/");
 }
 
-export async function sair(dados: FormData) {
+export async function sair() {
   const sb = await supabase();
   await sb.auth.signOut({ scope: "local" });
-  // Volta para a entrada com a cara da mesma academia.
-  const volta = destinoSeguro(dados.get("slug") ? `/a/${dados.get("slug")}` : null);
-  redirect(volta ? `/entrar?volta=${encodeURIComponent(volta)}` : "/entrar");
+  redirect("/entrar");
 }
 
 /** Troca a senha de quem está logado. No primeiro acesso não pede a atual, porque a pessoa acabou de usar. */

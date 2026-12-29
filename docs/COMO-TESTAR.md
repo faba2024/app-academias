@@ -3,11 +3,9 @@
 O app já está publicado: https://app-academias.vercel.app (o resto deste guia é para rodar no seu computador).
 
 ## Roteiro rápido
-1. `aluno@vulcao.example`: toque em **Começar treino**, conclua uma série, veja o descanso contar e toque em **Ver em 4D**. Depois veja **Evolução**.
-2. `professor@vulcao.example`, em outro aparelho: o chamado aparece em até 10 segundos. Em **Alunos**, monte um treino para o Igor.
-3. `dono@vulcao.example`: veja quem atrasou, dê baixa em uma mensalidade e cadastre um aluno.
-4. `sistema@app.example`: cadastre uma academia com logo e cores e crie o acesso do dono.
-
+1. `aluno@imperio.example`: toque em **Treinar**, conclua uma série e toque em **Ver em 4D**. Depois abra **Evolução**, **Avaliação física**.
+2. `professor@imperio.example`: em **Avaliações**, abra o Caio e faça a primeira. Em **Alunos**, monte um treino para o Igor.
+3. Dono: dê baixa em uma mensalidade e, em **Academia**, preencha horários e contato.
 
 Precisa do Node.js 22.18 ou mais novo (https://nodejs.org, versão LTS).
 
@@ -31,20 +29,20 @@ Na pasta do projeto, um comando por vez:
     npm run exemplos
     npm run teste
 
-O teste tem que terminar com `pass 55` e `fail 0`.
+O teste tem que terminar com `pass 60` e `fail 0`.
 
 ## 4. No computador
 Rode `npm run dev` e abra http://localhost:3000. Todas as contas usam a senha de `SENHA_EXEMPLOS`:
 
 | Conta | O que deve aparecer |
 |---|---|
-| `sistema@app.example` | As academias, com número de alunos, sem nome de aluno |
-| `dono@vulcao.example` | Recebido no mês, atrasados e sumidos, em tema escuro |
-| `professor@vulcao.example` | Alunos sem treino e parados, sem ver mensalidade |
-| `aluno@vulcao.example` | O treino do Diego |
-| `aluno@mare.example` | O treino da Lívia, em tema claro |
+| dono (veja abaixo) | Recebido no mês, atrasados e sumidos |
+| `professor@imperio.example` | Alunos sem treino, parados e para avaliar, sem mensalidade |
+| `aluno@imperio.example` | O treino do Diego, com três avaliações físicas |
 
-Para tentar "invadir": entre como `dono@vulcao.example` e abra http://localhost:3000/a/mare. Tem que dar "Página não encontrada".
+Se o banco ainda não tiver dono, o comando cria `dono@imperio.example`.
+
+Para tentar "invadir": entre como aluno e abra http://localhost:3000/equipe. O app não pode mostrar a tela.
 
 ## 5. No celular
 1. Celular e computador no mesmo Wi-Fi.
@@ -53,4 +51,4 @@ Para tentar "invadir": entre como `dono@vulcao.example` e abra http://localhost:
 4. No celular, abra `http://IP-DO-COMPUTADOR:3000`, por exemplo `http://192.168.0.10:3000`.
 5. Se não abrir, libere o Node.js no aviso do firewall do Windows (redes privadas).
 
-As contas de exemplo são só para teste. Antes de ter clientes de verdade, use outro projeto do Supabase, sem elas.
+As contas de exemplo são só para teste. Antes de chamar os alunos de verdade, tire o acesso delas em Alunos e Equipe e apague `SENHA_EXEMPLOS` da Vercel.

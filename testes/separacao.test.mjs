@@ -1,11 +1,11 @@
-// Prova que os dados de uma academia não aparecem nem mudam a partir de outra.
+// O app é só da Academia Império, mas o banco continua separando por academia. Este teste prova a separação e o que cada papel alcança.
 // Cria academias e contas temporárias, tenta invadir com logins reais e apaga só o que criou.
 // Uso: npm run teste
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { contraste, variaveis } from "../lib/cores.ts";
+import { gorduraPorDobras } from "../lib/dobras.ts";
 
 const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !SUPABASE_SECRET_KEY) throw new Error("Preencha o .env.local antes de testar.");
@@ -15,7 +15,7 @@ const novo = () => createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, opcoes);
 const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 const marca = `teste-${randomBytes(4).toString("hex")}`, senha = randomBytes(18).toString("base64url");
 
-const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos", "cadastros", "medidas", "convites", "objetivos", "agua", "atividades", "avaliacoes"];
+const TABELAS = ["treinos", "treino_itens", "series_feitas", "chamados", "fichas", "pagamentos", "logos", "preferencias", "avisos", "cadastros", "medidas", "convites", "objetivos", "agua", "atividades", "avaliacoes", "informacoes", "autorizacoes", "avaliacoes_fisicas"];
 const usuarios = [], P = {}, M = {}, T = {};
 let A, B;
 const ids = (linhas) => linhas.map((l) => l.id).sort();
@@ -59,6 +59,9 @@ before(async () => {
     assert.equal(ok(await P[`aluno${k}`].rpc("beber", { p_academia: academia_id, p_ml: 300 })), 300);
     ok(await P[`aluno${k}`].from("atividades").insert({ aluno_id: aluno, academia_id, tipo: "corrida", minutos: 30, km: 5 }));
     ok(await P[`aluno${k}`].from("avaliacoes").insert({ aluno_id: aluno, academia_id, treino_id: treino, esforco: 2 }));
+    ok(await P[`aluno${k}`].from("autorizacoes").insert({ aluno_id: aluno, academia_id }));
+    ok(await P[`prof${k}`].from("avaliacoes_fisicas").insert({ aluno_id: aluno, academia_id, peso: 72.5, altura: 175, gordura: 18.5, cintura: 80 }));
+    ok(await P[`dono${k}`].from("informacoes").insert({ academia_id, semana: "5h às 22h" }));
     ok(await P[`dono${k}`].from("avisos").insert({ academia_id, titulo: `Aviso ${k}` }));
     ok(await P[`aluno${k}`].from("chamados").insert({ academia_id, aluno_id: aluno, exercicio: "leg-press" }));
     ok(await P[`dono${k}`].from("fichas").insert({ academia_id, aluno_id: aluno, telefone: "77900000000", valor_centavos: 9000, dia_vencimento: 1, inicio: "2026-01-01" }));
@@ -71,7 +74,7 @@ after(async () => {
   const falhas = [];
   const tenta = async (p) => { const { error } = await p; if (error) falhas.push(error.message); };
   const academias = [A, B].filter(Boolean).map((a) => a.id);
-  if (academias.length) for (const t of ["avaliacoes", "atividades", "agua", "objetivos", "medidas", "cadastros", "preferencias", "avisos", "series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
+  if (academias.length) for (const t of ["informacoes", "avaliacoes_fisicas", "autorizacoes", "avaliacoes", "atividades", "agua", "objetivos", "medidas", "cadastros", "preferencias", "avisos", "series_feitas", "chamados", "pagamentos", "fichas", "treinos"]) await tenta(admin.from(t).delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("membros").delete().in("academia_id", academias));
   if (academias.length) await tenta(admin.from("academias").delete().in("id", academias));
   for (const id of usuarios) await tenta(admin.auth.admin.deleteUser(id));
@@ -166,9 +169,16 @@ describe("treinos, mensalidades e chamados também são separados", () => {
       recusado(await p.from("objetivos").update({ nivel: "avancado" }).eq("aluno_id", b.aluno).select());
       recusado(await p.from("agua").update({ ml: 9 }).eq("aluno_id", b.aluno).select());
       recusado(await p.from("avaliacoes").update({ esforco: 3 }).eq("aluno_id", b.aluno).select());
+      for (const academia_id of [A.id, B.id]) {
+        recusado(await p.from("autorizacoes").insert({ academia_id, aluno_id: b.aluno }).select());
+        recusado(await p.from("avaliacoes_fisicas").insert({ academia_id, aluno_id: b.aluno, peso: 80 }).select());
+      }
+      recusado(await p.from("informacoes").insert({ academia_id: B.id }).select());
+      recusado(await p.from("informacoes").update({ semana: "X" }).eq("academia_id", B.id).select());
+      assert.ok((await p.rpc("mudar_meu_nome", { p_academia: B.id, p_nome: "Invasor" })).error);
       recusado(await p.rpc("beber", { p_academia: B.id, p_ml: 100 }));
       assert.deepEqual(ok(await p.rpc("ranking", { p_academia: B.id })), []);
-      for (const t of ["atividades", "medidas", "cadastros", "avisos", "treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
+      for (const t of ["informacoes", "autorizacoes", "avaliacoes_fisicas", "atividades", "medidas", "cadastros", "avisos", "treino_itens", "series_feitas", "chamados", "pagamentos"]) recusado(await p.from(t).delete().eq("academia_id", B.id).select());
       assert.equal(await retrato("B"), antes);
     });
   }
@@ -180,7 +190,7 @@ describe("cada papel mexe só no que é dele", () => {
     recusado(await P.profA.from("pagamentos").insert({ academia_id: A.id, aluno_id: T.A.aluno, referencia: "2026-03-01", valor_centavos: 1 }).select());
   });
   test("um aluno não vê treino, série nem mensalidade de outro aluno", async () => {
-    for (const t of TABELAS.filter((t) => t !== "avisos")) assert.deepEqual(ok(await P.alunoA2.from(t).select("*")), [], t);
+    for (const t of TABELAS.filter((t) => !["avisos", "informacoes"].includes(t))) assert.deepEqual(ok(await P.alunoA2.from(t).select("*")), [], t);
     recusado(await P.alunoA2.from("series_feitas").insert(serie(T.A, { aluno_id: M.alunoA2.id, numero: 3 })).select());
   });
   test("aluno não monta treino nem dá baixa na própria mensalidade", async () => {
@@ -241,6 +251,53 @@ describe("cada papel mexe só no que é dele", () => {
     ok(await admin.from("cadastros").insert({ aluno_id: M.alunoA2.id, academia_id: A.id, nascimento: `${new Date().getFullYear() - 15}-01-01`, liberado_em: new Date().toISOString() }));
     try { recusado(await P.alunoA2.from("medidas").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, peso: 60 }).select()); }
     finally { ok(await admin.from("cadastros").delete().eq("aluno_id", M.alunoA2.id)); }
+  });
+  test("avaliação física: só o aluno e os professores veem, nunca o dono nem um colega", async () => {
+    for (const quem of ["alunoA", "profA"]) {
+      const [a] = ok(await P[quem].from("avaliacoes_fisicas").select("aluno_id,feita_por,peso"));
+      assert.deepEqual([a.aluno_id, a.feita_por, Number(a.peso)], [T.A.aluno, "profA", 72.5], quem);
+    }
+    for (const quem of ["donoA", "alunoA2", "sistema", "solto"]) for (const t of ["avaliacoes_fisicas", "autorizacoes"]) assert.deepEqual(ok(await P[quem].from(t).select("*")), [], `${quem} ${t}`);
+    for (const quem of ["donoA", "alunoA", "alunoA2"]) recusado(await P[quem].from("avaliacoes_fisicas").insert({ academia_id: A.id, aluno_id: T.A.aluno, peso: 60 }).select());
+    // Quem avaliou e o dia vêm do banco, e nada é alterado depois.
+    recusado(await P.profA.from("avaliacoes_fisicas").insert({ academia_id: A.id, aluno_id: T.A.aluno, peso: 60, feita_por: "Outro" }).select());
+    recusado(await P.profA.from("avaliacoes_fisicas").insert({ academia_id: A.id, aluno_id: T.A.aluno, peso: 60, dia: "2020-01-01" }).select());
+    recusado(await P.profA.from("avaliacoes_fisicas").update({ peso: 60 }).eq("aluno_id", T.A.aluno).select());
+  });
+  test("avaliação física só existe com a autorização do próprio aluno, maior de idade", async () => {
+    const avaliar = async () => P.profA.from("avaliacoes_fisicas").insert({ academia_id: A.id, aluno_id: M.alunoA2.id, peso: 60 }).select();
+    recusado(await avaliar());
+    for (const quem of ["profA", "donoA", "alunoA"]) recusado(await P[quem].from("autorizacoes").insert({ academia_id: A.id, aluno_id: M.alunoA2.id }).select());
+    ok(await admin.from("cadastros").insert({ aluno_id: M.alunoA2.id, academia_id: A.id, nascimento: `${new Date().getFullYear() - 15}-01-01`, liberado_em: new Date().toISOString() }));
+    try {
+      recusado(await P.alunoA2.from("autorizacoes").insert({ academia_id: A.id, aluno_id: M.alunoA2.id }).select());
+      ok(await admin.from("autorizacoes").insert({ academia_id: A.id, aluno_id: M.alunoA2.id }));
+      recusado(await avaliar());
+    } finally {
+      ok(await admin.from("autorizacoes").delete().eq("aluno_id", M.alunoA2.id));
+      ok(await admin.from("cadastros").delete().eq("aluno_id", M.alunoA2.id));
+    }
+  });
+  test("retirar a autorização esconde as avaliações do professor na hora, sem apagar as do aluno", async () => {
+    ok(await P.alunoA.from("autorizacoes").delete().eq("aluno_id", T.A.aluno));
+    try {
+      assert.deepEqual(ok(await P.profA.from("avaliacoes_fisicas").select("*")), []);
+      recusado(await P.profA.from("avaliacoes_fisicas").delete().eq("aluno_id", T.A.aluno).select());
+      assert.equal(ok(await P.alunoA.from("avaliacoes_fisicas").select("id")).length, 1);
+    } finally { ok(await P.alunoA.from("autorizacoes").insert({ academia_id: A.id, aluno_id: T.A.aluno })); }
+    assert.equal(ok(await P.profA.from("avaliacoes_fisicas").select("id")).length, 1);
+  });
+  test("horários e contato: todos da academia leem, só o dono muda", async () => {
+    for (const quem of ["donoA", "profA", "alunoA"]) assert.equal(ok(await P[quem].from("informacoes").select("semana").single()).semana, "5h às 22h", quem);
+    for (const quem of ["profA", "alunoA"]) recusado(await P[quem].from("informacoes").update({ semana: "X" }).eq("academia_id", A.id).select());
+  });
+  test("a equipe muda só o próprio nome", async () => {
+    ok(await P.profA.rpc("mudar_meu_nome", { p_academia: A.id, p_nome: " Prof Novo " }));
+    try {
+      assert.equal((await guardado(M.profA.id)).nome, "Prof Novo");
+      assert.equal((await guardado(M.donoA.id)).nome, "donoA");
+      assert.equal((await P.alunoA.rpc("mudar_meu_nome", { p_academia: A.id, p_nome: "Outro" })).error?.code, "42501");
+    } finally { ok(await admin.from("membros").update({ nome: "profA" }).eq("id", M.profA.id)); }
   });
   test("só o servidor cadastra pelo link: ninguém se coloca em uma academia nem muda o próprio nascimento", async () => {
     for (const quem of ["solto", "alunoA"]) recusado(await P[quem].from("membros").insert({ academia_id: B.id, usuario_id: P[quem].uid, nome: "Entrei", papel: "aluno" }).select());
@@ -363,35 +420,28 @@ describe("o que deve funcionar funciona", () => {
 });
 
 describe("app da loja", () => {
-  test("mensagem de ajuda: qualquer um envia, só o dono do sistema lê", async () => {
+  test("mensagem de ajuda: qualquer um envia, e quem não é o dono da Império não lê", async () => {
     const v = novo(), nome = `Ajuda ${marca}`;
     ok(await v.rpc("enviar_mensagem_ajuda", { p_nome: nome, p_contato: "a@b.example", p_texto: "Não consigo entrar" }));
     try {
-      const { id } = ok(await P.sistema.from("mensagens_ajuda").select("id").eq("nome", nome).single());
+      const { id } = ok(await admin.from("mensagens_ajuda").select("id").eq("nome", nome).single());
       assert.ok((await v.from("mensagens_ajuda").select("*")).error);
-      for (const quem of ["donoA", "profA", "alunoA", "solto"]) {
+      for (const quem of ["donoA", "profA", "alunoA", "solto", "sistema"]) {
         assert.deepEqual(ok(await P[quem].from("mensagens_ajuda").select("*")), [], quem);
+        recusado(await P[quem].from("mensagens_ajuda").update({ respondida_em: new Date().toISOString() }).eq("id", id).select());
         assert.deepEqual(ok(await P[quem].from("mensagens_ajuda").delete().eq("id", id).select()), [], quem);
       }
       assert.ok((await v.rpc("enviar_mensagem_ajuda", { p_nome: "x", p_contato: "", p_texto: "" })).error);
-      ok(await P.sistema.from("mensagens_ajuda").update({ respondida_em: new Date().toISOString() }).eq("id", id));
     } finally { ok(await admin.from("mensagens_ajuda").delete().eq("nome", nome)); }
   });
-  test("procura academia sem login e só mostra o que é público", async () => {
-    const v = novo(), r = ok(await v.rpc("buscar_academias", { p_texto: A.slug }));
-    assert.deepEqual(r.map((x) => x.slug), [A.slug]);
-    assert.deepEqual(Object.keys(r[0]).sort(), ["cantos", "cor_destaque", "cor_fundo", "cor_painel", "cor_texto", "fonte", "logo_url", "nome", "slug"]);
-    for (const p_texto of ["", "a", "%", "__", "a%"]) assert.deepEqual(ok(await v.rpc("buscar_academias", { p_texto })), [], p_texto);
-    ok(await admin.from("academias").update({ situacao: "removida" }).eq("id", B.id));
-    try { assert.deepEqual(ok(await v.rpc("buscar_academias", { p_texto: B.slug })), []); } finally { ok(await admin.from("academias").update({ situacao: "ativa" }).eq("id", B.id)); }
-  });
+  test("não existe mais procura de academias", async () => assert.ok((await novo().rpc("buscar_academias", { p_texto: A.slug })).error));
   test("ninguém exclui conta em academia alheia, e equipe não usa essa saída", async () => {
     for (const [quem, academia] of [["alunoB", A], ["alunoA", B], ["profA", A], ["donoA", A], ["solto", A]]) assert.equal((await P[quem].rpc("excluir_minha_conta", { p_academia: academia.id })).error?.code, "42501", quem);
     assert.ok((await novo().rpc("excluir_minha_conta", { p_academia: A.id })).error);
   });
   test("excluir a conta apaga só os dados da própria pessoa e guarda o pagamento sem nome", async () => {
     const conta = async (t, aluno) => ok(await admin.from(t).select("academia_id").eq("aluno_id", aluno)).length;
-    const DELA = ["treinos", "series_feitas", "chamados", "fichas", "preferencias", "cadastros", "medidas", "objetivos", "agua", "atividades", "avaliacoes"];
+    const DELA = ["treinos", "series_feitas", "chamados", "fichas", "preferencias", "cadastros", "medidas", "objetivos", "agua", "atividades", "avaliacoes", "autorizacoes", "avaliacoes_fisicas"];
     const antes = await Promise.all(DELA.map((t) => conta(t, M.alunoB.id))), pagos = await conta("pagamentos", M.alunoA.id);
     assert.ok(pagos > 0);
     assert.equal(ok(await P.alunoA.rpc("excluir_minha_conta", { p_academia: A.id })), true);
@@ -407,11 +457,9 @@ describe("app da loja", () => {
   });
 });
 
-test("o texto continua legível com qualquer cor escolhida", () => {
-  const cor = () => "#" + randomBytes(3).toString("hex");
-  for (let i = 0; i < 3000; i++) {
-    const c = { cor_fundo: cor(), cor_painel: cor(), cor_texto: cor(), cor_destaque: cor() }, v = variaveis(c);
-    for (const [t, f] of [["--texto", "--fundo"], ["--suave", "--fundo"], ["--texto-painel", "--painel"], ["--suave-painel", "--painel"], ["--no-destaque", "--destaque"], ["--destaque-painel", "--painel"]])
-      assert.ok(contraste(v[t], v[f]) >= 4.5, `${t} em ${f}: ${JSON.stringify(c)}`);
-  }
+test("a conta de gordura por dobras bate com a fórmula publicada", () => {
+  // Homem, 30 anos, soma 60 mm: densidade 1,0578 e 17,9%. Mulher, 30 anos, soma 60 mm: 1,0440 e 24,1%.
+  assert.equal(gorduraPorDobras("homem", 30, [15, 25, 20]), 17.9);
+  assert.equal(gorduraPorDobras("mulher", 30, [20, 15, 25]), 24.1);
+  for (const [idade, dobras] of [[null, [10, 10, 10]], [15, [10, 10, 10]], [30, [10, null, 10]], [30, [10, 10, 200]]]) assert.equal(gorduraPorDobras("homem", idade, dobras), null);
 });

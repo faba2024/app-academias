@@ -1,21 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "@fontsource/barlow/latin-400.css";
-import "@fontsource/barlow/latin-600.css";
-import "@fontsource/barlow-condensed/latin-700.css";
-import "@fontsource/nunito/latin-500.css";
-import "@fontsource/nunito/latin-700.css";
-import "@fontsource/archivo/latin-400.css";
-import "@fontsource/archivo/latin-600.css";
-import "@fontsource/archivo/latin-800.css";
-import "@fontsource/rubik/latin-400.css";
-import "@fontsource/rubik/latin-600.css";
-import "@fontsource/rubik/latin-700.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
+import { NOME, CURTO, PURPURA } from "@/lib/marca";
 import { Nativo } from "./nativo";
 
-export const metadata: Metadata = { title: "Treino 4D", robots: { index: false, follow: false } };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const metadata: Metadata = {
+  title: { default: NOME, template: `%s | ${CURTO}` }, robots: { index: false, follow: false },
+  manifest: "/manifesto", icons: { apple: "/icone" }, appleWebApp: { capable: true, title: CURTO, statusBarStyle: "black-translucent" },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: PURPURA };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="pt-BR"><body>{children}<Nativo /></body></html>;

@@ -7,9 +7,9 @@ import { corDoRelogio, esquecerAvisos } from "@/lib/celular";
 export function Nativo() {
   const caminho = usePathname();
   useEffect(() => {
-    const tela = document.querySelector(".tela"), [r, g, b] = (tela ? getComputedStyle(tela).backgroundColor : "").match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
+    const tela = document.querySelector(".faixa") ?? document.querySelector(".tela"), [r, g, b] = (tela ? getComputedStyle(tela).backgroundColor : "").match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
     void corDoRelogio(Boolean(tela?.classList.contains("porta")) || (r * 299 + g * 587 + b * 114) / 1000 < 140);
-    if (caminho === "/entrar" || caminho === "/app") void esquecerAvisos();
+    if (caminho === "/entrar") void esquecerAvisos();
   }, [caminho]);
   return null;
 }

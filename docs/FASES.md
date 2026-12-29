@@ -1,7 +1,7 @@
 # Fases
 
-**Situação em 28/12/2026:** o Fabricio pediu para adiantar tudo que agrega ao app, menos a cobrança da licença. Já existem as fases 1 a 6 e a instalação no celular (parte da 7).
-Falta: valor e vencimento da licença (fase 5, o Fabricio vai definir o plano), domínio próprio (fase 7), teste em celulares de verdade e revisão dos exercícios por profissional.
+**Mudança de rumo em 29/12/2026:** o app passou a ser só da Academia Império. O painel de várias academias e a licença mensal saíram. As fases abaixo são a história do projeto.
+Falta: logo, cores e fotos oficiais, revisão dos exercícios por profissional, teste em iPhone de verdade e envio para a App Store.
 
 ## 1. Base
 Next.js + Supabase, login, os 4 perfis, tabelas com RLS e duas academias fictícias.

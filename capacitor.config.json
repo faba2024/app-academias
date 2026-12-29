@@ -1,16 +1,22 @@
 {
-  "appId": "app.treino4d",
-  "appName": "Treino 4D",
+  "appId": "app.academiaimperio",
+  "appName": "Academia Império",
   "webDir": "loja/www",
-  "appendUserAgent": "AppAcademiasNativo/1",
-  "backgroundColor": "#16130F",
+  "appendUserAgent": "AcademiaImperioNativo/1",
+  "backgroundColor": "#5C0F36",
   "server": {
     "url": "https://app-academias.vercel.app",
-    "appStartPath": "app",
     "errorPath": "sem-internet.html"
   },
-  "ios": { "contentInset": "never" },
+  "ios": {
+    "contentInset": "never"
+  },
   "plugins": {
-    "LocalNotifications": { "presentationOptions": ["banner", "sound"] }
+    "LocalNotifications": {
+      "presentationOptions": [
+        "banner",
+        "sound"
+      ]
+    }
   }
 }

@@ -1,6 +1,7 @@
 // Ícones de linha do menu e dos botões. Sempre acompanham um nome escrito ou um aria-label.
 const TRACOS = {
   inicio: "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
+  casa: "M3.5 8L12 3.500 20.500 8zM5.500 8v9M10 8v9M14 8v9M18.500 8v9M3.500 20.500h17M4.500 17h15",
   treino: "M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12",
   exercicios: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   evolucao: "M4 20h16M6 16l4-5 4 3 5-8M15 6h4v4",

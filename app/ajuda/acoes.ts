@@ -2,7 +2,7 @@
 import { supabase } from "@/lib/supabase";
 import type { Retorno } from "@/app/pecas";
 
-/** Aberto ao público. A mensagem aparece no painel do dono do sistema. */
+/** Aberto ao público. A mensagem aparece para o dono, em Academia, Mensagens. */
 export async function enviarAjuda(_: Retorno, d: FormData): Promise<Retorno> {
   const le = (k: string) => String(d.get(k) ?? "").trim(), nome = le("nome"), contato = le("contato"), texto = le("texto");
   // Campo escondido: gente não vê, robô preenche.

@@ -8,7 +8,7 @@ const simbolo = readFileSync(new URL("../app/icon.svg", import.meta.url), "utf8"
 const nav = await chromium.launch();
 async function desenha(lado, tam, ...saidas) {
   const p = await nav.newPage({ viewport: { width: lado, height: lado } });
-  await p.setContent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#16130F"><div style="width:${tam}px;height:${tam}px">${simbolo}</div>`);
+  await p.setContent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#5C0F36"><div style="width:${tam}px;height:${tam}px">${simbolo}</div>`);
   for (const s of saidas) await p.screenshot({ path: arte + s });
   await p.close();
 }

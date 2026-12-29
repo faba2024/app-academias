@@ -1,35 +1,41 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { Academia, Papel } from "@/lib/dados";
-import { tema } from "./tema";
+import type { Papel } from "@/lib/dados";
+import { CURTO, NOME } from "@/lib/marca";
 import { sair } from "./acoes";
-import { Menu } from "./menu";
-import type { NomeIcone } from "./icones";
 import { ChamadosDaEquipe } from "./chamados";
+import { Icone } from "./icones";
+import { Simbolo } from "./marca";
+import { Menu, type ItemMenu } from "./menu";
 
-const MENU: Record<Papel, [string, string, NomeIcone][]> = {
-  aluno: [["", "Início", "inicio"], ["/treinos", "Treinos", "treino"], ["/exercicios", "Exercícios", "exercicios"], ["/evolucao", "Evolução", "evolucao"], ["/conta", "Perfil", "conta"]],
-  professor: [["", "Início", "inicio"], ["/alunos", "Alunos", "alunos"], ["/exercicios", "Exercícios", "exercicios"], ["/conta", "Conta", "conta"]],
-  dono: [["", "Início", "inicio"], ["/alunos", "Alunos", "alunos"], ["/equipe", "Equipe", "equipe"], ["/exercicios", "Exercícios", "exercicios"], ["/conta", "Conta", "conta"]],
+const MENU: Record<Papel, ItemMenu[]> = {
+  aluno: [["/", "Início", "inicio"], ["/treinos", "Treinos", "prancheta"], ["/treinar", "Treinar", "treino"], ["/exercicios", "Exercícios", "exercicios"], ["/evolucao", "Evolução", "evolucao"]],
+  professor: [["/", "Início", "inicio"], ["/alunos", "Alunos", "alunos"], ["/avaliacoes", "Avaliações", "balanca"], ["/exercicios", "Exercícios", "exercicios"]],
+  dono: [["/", "Início", "inicio"], ["/alunos", "Alunos", "alunos"], ["/equipe", "Equipe", "equipe"], ["/academia", "Academia", "casa"], ["/exercicios", "Exercícios", "exercicios"]],
 };
+type Props = { papel?: Papel; largo?: boolean; volta?: [href: string, nome: string]; titulo?: ReactNode; texto?: ReactNode; acao?: ReactNode; faixa?: ReactNode; children: ReactNode };
 
-/** Topo, menu e cores. Sem academia, usa as cores neutras do sistema. Sem papel, não mostra menu. */
-export function Moldura({ academia, papel, largo, children }: { academia?: Academia; papel?: Papel; largo?: boolean; children: ReactNode }) {
-  const base = academia ? `/a/${academia.slug}` : "/";
-  const menu = academia && papel && MENU[papel].map(([r, nome, icone]) => ({ href: base + r, nome, icone }));
+/** Toda tela: faixa púrpura com o título, conteúdo embaixo e o menu. No computador o menu vira uma coluna à esquerda. Sem papel, não mostra menu. */
+export function Moldura({ papel, largo, volta, titulo, texto, acao, faixa, children }: Props) {
   return (
-    <div className={menu ? "tela com-menu" : "tela"} style={academia && tema(academia)}>
-      <div className={largo ? "miolo largo" : "miolo"}>
-        <header className="topo">
-          <Link className="marca" href={base}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {academia?.logo_url && <img src={academia.logo_url} alt="" />}
-            <span>{academia?.nome ?? "Treino 4D"}</span>
-          </Link>
-          {menu ? <Menu itens={menu} /> : <form action={sair}>{academia && <input type="hidden" name="slug" value={academia.slug} />}<button className="botao simples">Sair</button></form>}
+    <div className={papel ? `tela com-menu de-${papel}` : "tela"}>
+      {papel && <Menu itens={MENU[papel]} />}
+      <div className="folha">
+        <header className="faixa">
+          <div className={largo ? "miolo largo" : "miolo"}>
+            <div className="topo">
+              <Link className="marca" href="/" aria-label={`${NOME}, início`}><Simbolo tam={28} /><span>{CURTO}</span></Link>
+              {papel ? <Link className="redondo claro" href="/conta" aria-label="Seu perfil"><Icone nome="conta" /></Link> : <form action={sair}><button className="botao simples">Sair</button></form>}
+            </div>
+            {volta && <Link className="voltar" href={volta[0]}><Icone nome="volta" tam={18} />{volta[1]}</Link>}
+            {titulo && <div className="abre-lado"><div className="abre"><h1>{titulo}</h1>{texto && <p>{texto}</p>}</div>{acao}</div>}
+            {faixa}
+          </div>
         </header>
-        {academia && papel && papel !== "aluno" && <ChamadosDaEquipe slug={academia.slug} />}
-        <main>{children}</main>
+        <main className={largo ? "miolo largo" : "miolo"}>
+          {papel && papel !== "aluno" && <ChamadosDaEquipe />}
+          {children}
+        </main>
       </div>
     </div>
   );
