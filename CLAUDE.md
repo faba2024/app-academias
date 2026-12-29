@@ -15,7 +15,7 @@ O objetivo é **facilitar a vida de quem trabalha na academia**: o aluno tira a 
 | Aluno | Treina com o 4D, marca séries, vê a evolução e as avaliações, chama o professor |
 
 ## Onde está cada coisa
-- `lib/marca.ts` (nome e cores), `app/marca.tsx` (símbolo), `DESIGN.md` (regras do visual). Identidade provisória, até chegar o logo oficial.
+- `lib/marca.ts` (nome e cores), `app/marca.tsx` e `public/marca/` (logo oficial), `DESIGN.md` (regras do visual).
 - `app/(app)/`: telas de quem entrou. Toda tela e ação começa por `acesso(...papeis)` em `lib/dados.ts`. Ações em `acoes.ts` (equipe), `acoes-aluno.ts` e `acoes-avaliacao.ts`.
 - `app/moldura.tsx`: faixa do topo e menu. Públicas: `/entrar`, `/baixar`, `/cadastro`, `/cadastro/equipe?c=CODIGO`, `/privacidade`, `/ajuda`.
 - `next.config.ts` leva os endereços antigos (`/a/...`, `/app`, `/painel`) para os novos: já há links e QR Codes por aí.

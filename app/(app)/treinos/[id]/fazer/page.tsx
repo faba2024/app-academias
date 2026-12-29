@@ -4,7 +4,7 @@ import { acesso, avaliacoesDo, certo, evolucaoDo, treinosDo } from "@/lib/dados"
 import { APROVACOES, EXERCICIOS, PASTA_4D } from "@/lib/exercicios";
 import { hoje } from "@/lib/formato";
 import { capaDe } from "@/lib/treinos";
-import { LARANJA, NOME } from "@/lib/marca";
+import { OURO, NOME } from "@/lib/marca";
 import { Execucao, type Feita } from "./execucao";
 
 export const metadata: Metadata = { title: "Treinando" };
@@ -23,7 +23,7 @@ export default async function Fazer({ params }: { params: Promise<{ id: string }
   return (
     <div className="tela">
       <Execucao key={`${id}-${dia}`} treino={id} nome={treino.nome} academia={NOME} capa={capaDe(treino.itens)} feitas={feitas} ultima={ultima} maior={maior}
-        inicio={linhas.map((l) => l.feita_em).sort()[0] ?? null} fim={linhas.map((l) => l.feita_em).sort().at(-1) ?? null} avaliacao={avaliacoes.find((v) => v.treino_id === id && v.dia === dia) ?? null} doAluno={treino.do_aluno} pasta={PASTA_4D} destaque={LARANJA}
+        inicio={linhas.map((l) => l.feita_em).sort()[0] ?? null} fim={linhas.map((l) => l.feita_em).sort().at(-1) ?? null} avaliacao={avaliacoes.find((v) => v.treino_id === id && v.dia === dia) ?? null} doAluno={treino.do_aluno} pasta={PASTA_4D} destaque={OURO}
         aprovados={Object.keys(APROVACOES)} exercicios={EXERCICIOS.filter((e) => usados.has(e.id))} itens={treino.itens.map((i) => ({ ...i, carga: i.carga === null ? null : Number(i.carga) }))} />
     </div>
   );

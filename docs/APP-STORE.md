@@ -6,7 +6,7 @@ O app próprio da Academia Império.
 - Projeto do iPhone em `ios/`, feito com Capacitor (`capacitor.config.json`). Ele abre `https://app-academias.vercel.app`, então quase toda melhoria chega ao celular sem nova versão na loja.
 - Lembrete de treino, aviso do fim do descanso com a tela apagada, vibração e tela de sem internet.
 - O que a Apple cobra: excluir a própria conta (Perfil), privacidade (`/privacidade`) e ajuda (`/ajuda`).
-- Ícone e abertura (`node ferramentas/arte-da-loja.mjs`) e fotos da loja em `loja/telas/`, no tamanho de 6,9 polegadas.
+- Ícone e abertura (feitos do logo oficial) e fotos da loja em `loja/telas/`, no tamanho de 6,9 polegadas.
 - Teste de montagem no GitHub: aba Actions, "App do iPhone". Verde quer dizer que o app compila.
 
 ## O que só o Fabricio pode fazer

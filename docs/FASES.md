@@ -1,7 +1,7 @@
 # Fases
 
 **Mudança de rumo em 29/12/2026:** o app passou a ser só da Academia Império. O painel de várias academias e a licença mensal saíram. As fases abaixo são a história do projeto.
-Falta: logo, cores e fotos oficiais, revisão dos exercícios por profissional, teste em iPhone de verdade e envio para a App Store.
+Falta: revisão dos exercícios por profissional, teste em iPhone de verdade e envio para a App Store.
 
 ## 1. Base
 Next.js + Supabase, login, os 4 perfis, tabelas com RLS e duas academias fictícias.

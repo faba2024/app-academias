@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { acesso, evolucaoDo, preferenciasDo, seriesDoExercicio } from "@/lib/dados";
 import { diaMes, quilos } from "@/lib/formato";
 import { APROVACOES, EXERCICIOS, PASTA_4D } from "@/lib/exercicios";
-import { LARANJA } from "@/lib/marca";
+import { OURO } from "@/lib/marca";
 import { Moldura } from "@/app/moldura";
 import { Foto } from "@/app/foto";
 import { ChamarProfessor } from "@/app/chamados";
@@ -33,7 +33,7 @@ export default async function PaginaExercicio({ params }: Props) {
   const outros = EXERCICIOS.filter((e) => e.grupo === exercicio.grupo && e.id !== id);
   return (
     <Moldura papel={papel} largo volta={["/exercicios", "Todos os exercícios"]} titulo={exercicio.nome} texto={<>{exercicio.nome.startsWith(exercicio.aparelho) ? "" : `${exercicio.aparelho}. `}Trabalha: {exercicio.trabalha.toLowerCase()}.</>} acao={pref ? <Favorito id={id} nome={exercicio.nome} sim={pref.favoritos.includes(id)} /> : undefined}>
-      <Instrutor key={id} exercicio={exercicio} pasta={PASTA_4D} destaque={LARANJA}>
+      <Instrutor key={id} exercicio={exercicio} pasta={PASTA_4D} destaque={OURO}>
         <dl className="nums">
           {exercicio.ciclo ? <div><dt>por treino</dt><dd>{reps}</dd></div> : <>
             <div><dt>séries</dt><dd>{series}</dd></div>

@@ -8,7 +8,7 @@ import { CodigoQR } from "@/app/qr";
 
 export const dynamic = "force-dynamic";
 const TEXTO = "Seu treino, os exercícios em 4D, sua avaliação física e o professor a um toque.";
-export const generateMetadata = async (): Promise<Metadata> => ({ metadataBase: new URL(await site()), title: { absolute: `App ${NOME}` }, description: TEXTO, openGraph: { title: `App ${NOME}`, description: TEXTO, images: ["/icone"] } });
+export const generateMetadata = async (): Promise<Metadata> => ({ metadataBase: new URL(await site()), title: { absolute: `App ${NOME}` }, description: TEXTO, openGraph: { title: `App ${NOME}`, description: TEXTO, images: ["/marca/logo.webp"] } });
 
 /** Página pública que a pessoa abre pelo link ou pelo QR Code. Não mostra dado de ninguém. */
 export default async function Baixar() {

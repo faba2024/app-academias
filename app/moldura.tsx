@@ -15,7 +15,7 @@ const MENU: Record<Papel, ItemMenu[]> = {
 };
 type Props = { papel?: Papel; largo?: boolean; volta?: [href: string, nome: string]; titulo?: ReactNode; texto?: ReactNode; acao?: ReactNode; faixa?: ReactNode; children: ReactNode };
 
-/** Toda tela: faixa púrpura com o título, conteúdo embaixo e o menu. No computador o menu vira uma coluna à esquerda. Sem papel, não mostra menu. */
+/** Toda tela: faixa preta com o título, conteúdo embaixo e o menu. No computador o menu vira uma coluna à esquerda. Sem papel, não mostra menu. */
 export function Moldura({ papel, largo, volta, titulo, texto, acao, faixa, children }: Props) {
   return (
     <div className={papel ? `tela com-menu de-${papel}` : "tela"}>
@@ -24,7 +24,7 @@ export function Moldura({ papel, largo, volta, titulo, texto, acao, faixa, child
         <header className="faixa">
           <div className={largo ? "miolo largo" : "miolo"}>
             <div className="topo">
-              <Link className="marca" href="/" aria-label={`${NOME}, início`}><Simbolo tam={28} /><span>{CURTO}</span></Link>
+              <Link className="marca" href="/" aria-label={`${NOME}, início`}><Simbolo tam={44} /><span>{CURTO}</span></Link>
               {papel ? <Link className="redondo claro" href="/conta" aria-label="Seu perfil"><Icone nome="conta" /></Link> : <form action={sair}><button className="botao simples">Sair</button></form>}
             </div>
             {volta && <Link className="voltar" href={volta[0]}><Icone nome="volta" tam={18} />{volta[1]}</Link>}

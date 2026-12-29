@@ -3,7 +3,7 @@
   "appName": "Academia Império",
   "webDir": "loja/www",
   "appendUserAgent": "AcademiaImperioNativo/1",
-  "backgroundColor": "#5C0F36",
+  "backgroundColor": "#000000",
   "server": {
     "url": "https://app-academias.vercel.app",
     "errorPath": "sem-internet.html"
